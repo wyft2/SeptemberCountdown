@@ -11,7 +11,7 @@ Windows 桌面无边框液态玻璃倒计时，v2.0 改为安装包安装；支�
 
 国内网络如果访问 GitHub Releases 困难，可以使用 jsDelivr 镜像：
 
-- [SeptemberCountdown_v2.0.0_Setup.exe](https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v2.0.0_Setup.exe)
+- [SeptemberCountdown_v2.0.0_Setup.exe](https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.0.0/SeptemberCountdown_v2.0.0_Setup.exe)
 
 ## 检查更新
 
@@ -20,7 +20,7 @@ Windows 桌面无边框液态玻璃倒计时，v2.0 改为安装包安装；支�
 ```json
 {
   "version": "2.0.0",
-  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v2.0.0_Setup.exe",
+  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.0.0/SeptemberCountdown_v2.0.0_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
   "notes": "更新说明"
 }
