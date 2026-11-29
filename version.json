@@ -1,6 +1,6 @@
 {
-  "version": "1.8.0",
-  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v1.8.0_Windows.zip",
+  "version": "1.9.0",
+  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v1.9.0_Windows.zip",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
-  "notes": "九月倒计时 v1.8.0：星空模式新增环绕银河、星云变换和系统时间显示。"
+  "notes": "九月倒计时 v1.9.0：星空模式的银河改为环绕倒计时的螺旋星云，并保留系统时间。"
 }
