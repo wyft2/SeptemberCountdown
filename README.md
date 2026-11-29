@@ -1,14 +1,17 @@
 # 九月倒计时
 
-Windows 桌面无边框液态玻璃倒计时，支持数字流光（颜色渐变）、透明玻璃数字、数字流沙、八套配色、星空模式（螺旋星云与系统时间），以及检查更新。
+Windows 桌面无边框液态玻璃倒计时，v2.0 改为安装包安装；支持数字流光（颜色渐变）、数字流沙（五种配色）、八套配色、星空模式（随机星云与系统时间）、启动描边动画，以及检查更新。
 
-## 下载
+## 下载与安装
+
+运行安装包即可安装，不需要管理员权限；更新时运行新安装包覆盖安装。
+
 
 请到 [Releases](https://github.com/wyft2/SeptemberCountdown/releases/latest) 下载最新的 Windows 版本。
 
 国内网络如果访问 GitHub Releases 困难，可以使用 jsDelivr 镜像：
 
-- [SeptemberCountdown_v1.9.0_Windows.zip](https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v1.9.0_Windows.zip)
+- [SeptemberCountdown_v2.0.0_Setup.exe](https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v2.0.0_Setup.exe)
 
 ## 检查更新
 
@@ -16,8 +19,8 @@ Windows 桌面无边框液态玻璃倒计时，支持数字流光（颜色渐变
 
 ```json
 {
-  "version": "1.9.0",
-  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v1.9.0_Windows.zip",
+  "version": "2.0.0",
+  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v2.0.0_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
   "notes": "更新说明"
 }
