@@ -45,6 +45,7 @@ $sources = @(
     (Join-Path $root 'AppSettings.cs'),
     (Join-Path $root 'UpdateService.cs'),
     (Join-Path $root 'Starfield.cs'),
+    (Join-Path $root 'GalaxyRing.cs'),
     (Join-Path $root 'StarWindow.cs'),
     (Join-Path $root 'StartupRegistration.cs'),
     (Join-Path $root 'NativeMethods.cs'),
