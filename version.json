@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "url": "https://cdn.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/download/SeptemberCountdown_v2.0.0_Setup.exe",
+  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.0.0/SeptemberCountdown_v2.0.0_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
   "notes": "九月倒计时 v2.0.0：改为安装包安装；移除液态透明和透明数字，新增启动描边动画、随机星云、流沙配色与互斥优化。"
 }
