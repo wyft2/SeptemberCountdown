@@ -1071,7 +1071,7 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="数字流沙" FontFamily="Microsoft YaHei UI" FontSize="12.5"
                                            Foreground="#E6ECF6"/>
-                                <TextBlock Text="数字内部填充流动的金色沙粒，像手环表盘的流沙效果" FontFamily="Microsoft YaHei UI"
+                                <TextBlock Text="数字内部填充流动的彩色沙粒，像手环表盘的流沙效果" FontFamily="Microsoft YaHei UI"
                                            FontSize="9.5" Foreground="#90A0B6" Margin="0,3,0,0"/>
                             </StackPanel>
                             <ToggleButton x:Name="SandToggle" Style="{StaticResource Switch}"
