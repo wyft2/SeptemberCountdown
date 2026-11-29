@@ -35,8 +35,11 @@ namespace SeptemberCountdown
         private bool _shownTrayTip;
         private bool _previewShimmer;
         private bool _previewShimmerGradient;
-        private bool _previewGlassDigits;
         private bool _previewSandDigits;
+        private string _previewSandPalette;
+        private bool _forceRandomNebula;
+        private static bool _startupPlayed;
+        private StartupReveal _startupReveal;
         private bool _syncingDigitToggles;
         private bool _eggMenuOpen;
         private bool _checkingUpdate;
@@ -108,7 +111,6 @@ namespace SeptemberCountdown
         private ToggleButton _autoStartToggle;
         private ToggleButton _shimmerToggle;
         private ToggleButton _shimmerGradientToggle;
-        private ToggleButton _glassDigitsToggle;
         private ToggleButton _sandToggle;
         private ToggleButton _starModeToggle;
         private ToggleButton _pinButton;
@@ -141,12 +143,20 @@ namespace SeptemberCountdown
         private Button _themeForest;
         private Button _themeNebula;
         private Button _effectGlass;
-        private Button _effectLiquid;
         private Button _effectClear;
 
         private Grid _settingsOverlay;
         private Border _settingsPanel;
         private Border _shimmerGradientPanel;
+        private Border _sandPalettePanel;
+        private Button _sandGold;
+        private Button _sandRose;
+        private Button _sandIce;
+        private Button _sandJade;
+        private Button _sandAmethyst;
+        private Border _nebulaPanel;
+        private ToggleButton _nebulaToggle;
+        private Button _nebulaShuffleButton;
         private Border _mainCard;
         private Grid _topBar;
         private Grid _cardContent;
@@ -194,6 +204,16 @@ namespace SeptemberCountdown
             public Color Accent2;
         }
 
+        private sealed class SandColorSet
+        {
+            public Color Top;
+            public Color Light;
+            public Color Mid;
+            public Color Dark;
+            public Color Highlight;
+            public Color Label;
+        }
+
         public MainWindow(bool openSettings, bool noAcrylic)
         {
             _openSettingsOnLoad = openSettings;
@@ -205,8 +225,8 @@ namespace SeptemberCountdown
             _previewDisplayMode = _displayMode;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
-            _previewGlassDigits = _settings.GlassDigits;
             _previewSandDigits = _settings.SandDigits;
+            _previewSandPalette = _settings.SandPalette;
             _lastTarget = _settings.GetTarget();
 
             LoadInterface();
@@ -342,8 +362,16 @@ namespace SeptemberCountdown
             _autoStartToggle = Find<ToggleButton>("AutoStartToggle");
             _shimmerToggle = Find<ToggleButton>("ShimmerToggle");
             _shimmerGradientToggle = Find<ToggleButton>("ShimmerGradientToggle");
-            _glassDigitsToggle = Find<ToggleButton>("GlassDigitsToggle");
             _sandToggle = Find<ToggleButton>("SandToggle");
+            _sandPalettePanel = Find<Border>("SandPalettePanel");
+            _sandGold = Find<Button>("SandGold");
+            _sandRose = Find<Button>("SandRose");
+            _sandIce = Find<Button>("SandIce");
+            _sandJade = Find<Button>("SandJade");
+            _sandAmethyst = Find<Button>("SandAmethyst");
+            _nebulaPanel = Find<Border>("NebulaPanel");
+            _nebulaToggle = Find<ToggleButton>("NebulaRandomToggle");
+            _nebulaShuffleButton = Find<Button>("NebulaShuffleButton");
             _starModeToggle = Find<ToggleButton>("StarModeToggle");
             _starIdleBox = Find<TextBox>("StarIdleBox");
             _starIdlePanel = Find<StackPanel>("StarIdlePanel");
@@ -375,7 +403,6 @@ namespace SeptemberCountdown
             _themeForest = Find<Button>("ThemeForest");
             _themeNebula = Find<Button>("ThemeNebula");
             _effectGlass = Find<Button>("EffectGlass");
-            _effectLiquid = Find<Button>("EffectLiquid");
             _effectClear = Find<Button>("EffectClear");
 
             _settingsOverlay = Find<Grid>("SettingsOverlay");
@@ -455,17 +482,28 @@ namespace SeptemberCountdown
             _themeNebula.Click += OnThemeClick;
 
             _effectGlass.Click += OnEffectClick;
-            _effectLiquid.Click += OnEffectClick;
             _effectClear.Click += OnEffectClick;
 
             _shimmerToggle.Checked += OnDigitEffectToggleChanged;
             _shimmerToggle.Unchecked += OnDigitEffectToggleChanged;
             _shimmerGradientToggle.Checked += OnDigitEffectToggleChanged;
             _shimmerGradientToggle.Unchecked += OnDigitEffectToggleChanged;
-            _glassDigitsToggle.Checked += OnDigitEffectToggleChanged;
-            _glassDigitsToggle.Unchecked += OnDigitEffectToggleChanged;
             _sandToggle.Checked += OnDigitEffectToggleChanged;
             _sandToggle.Unchecked += OnDigitEffectToggleChanged;
+            if (_sandGold != null) _sandGold.Click += OnSandPaletteClick;
+            if (_sandRose != null) _sandRose.Click += OnSandPaletteClick;
+            if (_sandIce != null) _sandIce.Click += OnSandPaletteClick;
+            if (_sandJade != null) _sandJade.Click += OnSandPaletteClick;
+            if (_sandAmethyst != null) _sandAmethyst.Click += OnSandPaletteClick;
+            if (_nebulaToggle != null)
+            {
+                _nebulaToggle.Checked += OnNebulaToggleChanged;
+                _nebulaToggle.Unchecked += OnNebulaToggleChanged;
+            }
+            if (_nebulaShuffleButton != null)
+            {
+                _nebulaShuffleButton.Click += OnNebulaShuffleClick;
+            }
 
             _starModeToggle.Checked += OnStarModeToggleChanged;
             _starModeToggle.Unchecked += OnStarModeToggleChanged;
@@ -500,11 +538,6 @@ namespace SeptemberCountdown
             return _displayMode == "glass";
         }
 
-        private bool IsLiquidMode()
-        {
-            return _displayMode == "liquid";
-        }
-
         private bool IsTransparentWindow()
         {
             return _displayMode != "glass" || _noAcrylic;
@@ -518,7 +551,6 @@ namespace SeptemberCountdown
         private void ApplyDisplayModeLayout()
         {
             bool glass = IsGlassMode();
-            bool liquid = IsLiquidMode();
 
             _root.Background = UsesAcrylicGlass()
                 ? new SolidColorBrush(Color.FromArgb(1, 0, 0, 0))
@@ -533,7 +565,7 @@ namespace SeptemberCountdown
             _topRightInfo.Visibility = Visibility.Collapsed;
             _countdownBadge.Visibility = Visibility.Collapsed;
             _blobCanvas.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
-            _minimalGlow.Visibility = (glass || liquid) ? Visibility.Visible : Visibility.Collapsed;
+            _minimalGlow.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
             _minimalGlow.Opacity = glass ? 0.7 : 1.0;
 
             _cardVioletGlow.Visibility = Visibility.Collapsed;
@@ -666,16 +698,15 @@ namespace SeptemberCountdown
             Color accent2 = palette.Accent2;
             bool shimmer = _previewShimmer;
             bool shimmerGradient = _previewShimmerGradient;
-            bool glass = _previewGlassDigits;
             bool sand = _previewSandDigits;
+            string sandPalette = string.IsNullOrEmpty(_previewSandPalette) ? "gold" : _previewSandPalette;
             Color darkShadow = Color.FromArgb(225, 0, 0, 0);
+            SandColorSet sandColors = GetSandColors(sandPalette);
 
-            LinearGradientBrush glassBase = BuildGlassBaseBrush(palette);
-            LinearGradientBrush glassRim = BuildGlassRimBrush(palette);
             LinearGradientBrush shimmerSingle = BuildShimmerSingleBrush(palette);
             LinearGradientBrush shimmerBand = BuildShimmerBandBrush(palette);
-            LinearGradientBrush sandBase = BuildSandBaseBrush();
-            DrawingBrush sandGrain = sand ? BuildSandBrush(false, 52, 86) : null;
+            LinearGradientBrush sandBase = BuildSandBaseBrush(sandPalette);
+            DrawingBrush sandGrain = sand ? BuildSandBrush(false, 52, 86, sandPalette) : null;
 
             LinearGradientBrush[] shimmerRandom = null;
             TranslateTransform[] shimmerRandomShifts = null;
@@ -700,7 +731,8 @@ namespace SeptemberCountdown
             TextBlock[] sheens = new TextBlock[] { _daysSheen, _hoursSheen, _minutesSheen, _secondsSheen };
             Rectangle[] sandLayers = new Rectangle[] { _daysSand, _hoursSand, _minutesSand, _secondsSand };
             Rectangle[] sandFineLayers = new Rectangle[] { _daysSandFine, _hoursSandFine, _minutesSandFine, _secondsSandFine };
-            Rectangle[] sandFlowLayers = new Rectangle[] { _daysSandFlow, _hoursSandFlow, _minutesSandFlow, _secondsSandFlow };            Brush[] normals = new Brush[] { daysNormal, clockNormal, clockNormal, secondsNormal };
+            Rectangle[] sandFlowLayers = new Rectangle[] { _daysSandFlow, _hoursSandFlow, _minutesSandFlow, _secondsSandFlow };
+            Brush[] normals = new Brush[] { daysNormal, clockNormal, clockNormal, secondsNormal };
             double[] shadowBlurs = new double[] { 20, 13, 13, 13 };
 
             for (int i = 0; i < bases.Length; i++)
@@ -715,10 +747,6 @@ namespace SeptemberCountdown
                 {
                     baseBlock.Foreground = sandBase;
                 }
-                else if (glass)
-                {
-                    baseBlock.Foreground = glassBase;
-                }
                 else if (shimmer)
                 {
                     baseBlock.Foreground = shimmerGradient ? shimmerRandom[i] : shimmerSingle;
@@ -727,24 +755,21 @@ namespace SeptemberCountdown
                 {
                     baseBlock.Foreground = normals[i];
                 }
-                baseBlock.Effect = CreateTextShadow(darkShadow, sand ? 14 : shadowBlurs[i], i == 0 ? 2 : 1);
+                baseBlock.Effect = CreateTextShadow(darkShadow, sand ? 15 : shadowBlurs[i], i == 0 ? 2 : 1);
 
                 TextBlock rim = rims[i];
                 if (rim != null)
                 {
-                    rim.Foreground = glassRim;
-                    rim.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
-                    rim.Effect = glass
-                        ? CreateTextGlow(Lighten(accent2, 0.55), 15, 0.5)
-                        : null;
+                    rim.Visibility = Visibility.Collapsed;
+                    rim.Effect = null;
                 }
 
                 TextBlock sheen = sheens[i];
                 if (sheen != null)
                 {
                     sheen.Foreground = shimmerBand;
-                    sheen.Visibility = shimmer ? Visibility.Visible : Visibility.Collapsed;
-                    sheen.Effect = shimmer
+                    sheen.Visibility = shimmer && !sand ? Visibility.Visible : Visibility.Collapsed;
+                    sheen.Effect = shimmer && !sand
                         ? CreateTextGlow(Lighten(accent2, 0.62), 17, 0.55)
                         : null;
                 }
@@ -754,7 +779,7 @@ namespace SeptemberCountdown
                 Rectangle sandFlowLayer = sandFlowLayers[i];
                 if (sand)
                 {
-                    ApplySandLayer(sandLayer, baseBlock, sandGrain, 0.62);
+                    ApplySandLayer(sandLayer, baseBlock, sandGrain, 0.68);
                     ClearSandLayer(sandFineLayer);
                     ClearSandLayer(sandFlowLayer);
                 }
@@ -766,21 +791,18 @@ namespace SeptemberCountdown
                 }
             }
 
-            if (shimmer)
+            if (shimmer && !sand)
             {
-                if (!glass && !sand)
+                if (shimmerGradient)
                 {
-                    if (shimmerGradient)
+                    for (int i = 0; i < shimmerRandomShifts.Length; i++)
                     {
-                        for (int i = 0; i < shimmerRandomShifts.Length; i++)
-                        {
-                            StartShimmerGradientAnimation(shimmerRandomShifts[i], 4.6 + i * 0.55);
-                        }
+                        StartShimmerGradientAnimation(shimmerRandomShifts[i], 4.6 + i * 0.55);
                     }
-                    else
-                    {
-                        StartFlowAnimation(shimmerSingle, 8.5);
-                    }
+                }
+                else
+                {
+                    StartFlowAnimation(shimmerSingle, 8.5);
                 }
                 StartFlowAnimation(shimmerBand, 2.9);
             }
@@ -795,10 +817,6 @@ namespace SeptemberCountdown
             if (sand)
             {
                 punctuation = sandBase;
-            }
-            else if (glass)
-            {
-                punctuation = glassBase;
             }
             else if (shimmer)
             {
@@ -815,13 +833,8 @@ namespace SeptemberCountdown
 
             if (sand)
             {
-                _dayUnitText.Foreground = new SolidColorBrush(Color.FromRgb(255, 231, 188));
-                _dayUnitCaption.Foreground = new SolidColorBrush(Color.FromRgb(226, 189, 133));
-            }
-            else if (glass)
-            {
-                _dayUnitText.Foreground = new SolidColorBrush(Color.FromArgb(240, 236, 246, 255));
-                _dayUnitCaption.Foreground = new SolidColorBrush(Color.FromArgb(195, 203, 224, 244));
+                _dayUnitText.Foreground = new SolidColorBrush(sandColors.Highlight);
+                _dayUnitCaption.Foreground = new SolidColorBrush(sandColors.Label);
             }
             else if (shimmer)
             {
@@ -835,38 +848,6 @@ namespace SeptemberCountdown
             }
             _dayUnitText.Effect = CreateTextShadow(darkShadow, 9, 1);
             _dayUnitCaption.Effect = CreateTextShadow(darkShadow, 8, 1);
-        }
-
-        private static LinearGradientBrush BuildGlassBaseBrush(ThemePalette palette)
-        {
-            LinearGradientBrush brush = new LinearGradientBrush();
-            brush.StartPoint = new Point(0, 0);
-            brush.EndPoint = new Point(0, 1);
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xE6, 255, 255, 255), 0.0));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xB3, 214, 238, 255), 0.07));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x5C, 138, 190, 226), 0.20));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x2A, 96, 150, 200), 0.38));
-            brush.GradientStops.Add(new GradientStop(WithAlpha(Lighten(palette.Accent2, 0.6), 0xBE), 0.47));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x33, 96, 150, 200), 0.56));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x4D, 130, 180, 220), 0.76));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x99, 200, 226, 250), 0.90));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xE6, 240, 248, 255), 0.98));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xF5, 255, 255, 255), 1.0));
-            return brush;
-        }
-
-        private static LinearGradientBrush BuildGlassRimBrush(ThemePalette palette)
-        {
-            LinearGradientBrush brush = new LinearGradientBrush();
-            brush.StartPoint = new Point(0, 0);
-            brush.EndPoint = new Point(0, 1);
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 255, 255, 255), 0.0));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x8C, 255, 255, 255), 0.035));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 255, 255, 255), 0.11));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 255, 255, 255), 0.89));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x8C, 255, 255, 255), 0.965));
-            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 255, 255, 255), 1.0));
-            return brush;
         }
 
         private static LinearGradientBrush BuildShimmerSingleBrush(ThemePalette palette)
@@ -1002,21 +983,73 @@ namespace SeptemberCountdown
             shift.BeginAnimation(TranslateTransform.YProperty, moveY);
         }
 
-        private static LinearGradientBrush BuildSandBaseBrush()
+        private static SandColorSet GetSandColors(string key)
         {
+            SandColorSet set = new SandColorSet();
+            if (key == "rose")
+            {
+                set.Top = Color.FromRgb(255, 241, 242);
+                set.Light = Color.FromRgb(255, 209, 220);
+                set.Mid = Color.FromRgb(249, 168, 212);
+                set.Dark = Color.FromRgb(157, 23, 77);
+                set.Highlight = Color.FromRgb(255, 228, 230);
+                set.Label = Color.FromRgb(251, 207, 232);
+            }
+            else if (key == "ice")
+            {
+                set.Top = Color.FromRgb(240, 249, 255);
+                set.Light = Color.FromRgb(186, 230, 253);
+                set.Mid = Color.FromRgb(125, 211, 252);
+                set.Dark = Color.FromRgb(7, 89, 133);
+                set.Highlight = Color.FromRgb(224, 242, 254);
+                set.Label = Color.FromRgb(125, 211, 252);
+            }
+            else if (key == "jade")
+            {
+                set.Top = Color.FromRgb(236, 253, 245);
+                set.Light = Color.FromRgb(167, 243, 208);
+                set.Mid = Color.FromRgb(110, 231, 183);
+                set.Dark = Color.FromRgb(4, 120, 87);
+                set.Highlight = Color.FromRgb(209, 250, 229);
+                set.Label = Color.FromRgb(110, 231, 183);
+            }
+            else if (key == "amethyst")
+            {
+                set.Top = Color.FromRgb(245, 243, 255);
+                set.Light = Color.FromRgb(221, 214, 254);
+                set.Mid = Color.FromRgb(196, 181, 253);
+                set.Dark = Color.FromRgb(91, 33, 182);
+                set.Highlight = Color.FromRgb(237, 233, 254);
+                set.Label = Color.FromRgb(196, 181, 253);
+            }
+            else
+            {
+                set.Top = Color.FromRgb(255, 246, 224);
+                set.Light = Color.FromRgb(245, 208, 148);
+                set.Mid = Color.FromRgb(224, 172, 104);
+                set.Dark = Color.FromRgb(168, 102, 42);
+                set.Highlight = Color.FromRgb(255, 231, 188);
+                set.Label = Color.FromRgb(226, 189, 133);
+            }
+            return set;
+        }
+
+        private static LinearGradientBrush BuildSandBaseBrush(string key)
+        {
+            SandColorSet set = GetSandColors(key);
             LinearGradientBrush brush = new LinearGradientBrush();
             brush.StartPoint = new Point(0, -1);
             brush.EndPoint = new Point(0, 0);
             brush.SpreadMethod = GradientSpreadMethod.Repeat;
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 246, 224), 0.0));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(245, 208, 148), 0.12));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 172, 104), 0.26));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(201, 136, 72), 0.40));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(168, 102, 42), 0.52));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(201, 136, 72), 0.64));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(232, 188, 124), 0.78));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 240, 200), 0.90));
-            brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 246, 224), 1.0));
+            brush.GradientStops.Add(new GradientStop(set.Top, 0.0));
+            brush.GradientStops.Add(new GradientStop(set.Light, 0.12));
+            brush.GradientStops.Add(new GradientStop(set.Mid, 0.26));
+            brush.GradientStops.Add(new GradientStop(set.Dark, 0.40));
+            brush.GradientStops.Add(new GradientStop(set.Dark, 0.52));
+            brush.GradientStops.Add(new GradientStop(set.Mid, 0.64));
+            brush.GradientStops.Add(new GradientStop(set.Light, 0.78));
+            brush.GradientStops.Add(new GradientStop(set.Highlight, 0.90));
+            brush.GradientStops.Add(new GradientStop(set.Top, 1.0));
             return brush;
         }
 
@@ -1050,16 +1083,17 @@ namespace SeptemberCountdown
             shift.BeginAnimation(TranslateTransform.YProperty, animation);
         }
 
-        private static DrawingBrush BuildSandBrush(bool fine, int tile, int count)
+        private static DrawingBrush BuildSandBrush(bool fine, int tile, int count, string key)
         {
+            SandColorSet set = GetSandColors(key);
             Color[] colors = new Color[]
             {
-                Color.FromRgb(255, 244, 220),
-                Color.FromRgb(255, 228, 178),
-                Color.FromRgb(246, 202, 132),
-                Color.FromRgb(230, 168, 92),
-                Color.FromRgb(198, 128, 56),
-                Color.FromRgb(255, 249, 232)
+                set.Top,
+                set.Highlight,
+                set.Light,
+                set.Mid,
+                set.Dark,
+                set.Highlight
             };
 
             DrawingGroup group = new DrawingGroup();
@@ -1193,6 +1227,20 @@ namespace SeptemberCountdown
             shift.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
             cardShift.BeginAnimation(TranslateTransform.YProperty, shift);
 
+            if (!_startupPlayed && !_openSettingsOnLoad && !_switchingMode)
+            {
+                _startupPlayed = true;
+                StartStartupReveal();
+            }
+            else
+            {
+                _startupPlayed = true;
+                if (_cardContent != null)
+                {
+                    _cardContent.Opacity = 1;
+                }
+            }
+
             if (_openSettingsOnLoad)
             {
                 Dispatcher.BeginInvoke(new Action(OpenSettings), DispatcherPriority.ApplicationIdle);
@@ -1208,6 +1256,70 @@ namespace SeptemberCountdown
                 _settings.Left = Left;
                 _settings.Top = Top;
                 _settings.Save();
+            }
+        }
+
+        private void StartStartupReveal()
+        {
+            try
+            {
+                if (_cardContent != null)
+                {
+                    _cardContent.Opacity = 0;
+                }
+                ThemePalette palette = GetPalette(_settings.Theme);
+                StartupReveal reveal = new StartupReveal(palette.Accent1, palette.Accent2);
+                _startupReveal = reveal;
+                if (_settingsOverlay != null && _root.Children.Contains(_settingsOverlay))
+                {
+                    int index = _root.Children.IndexOf(_settingsOverlay);
+                    _root.Children.Insert(index, reveal);
+                }
+                else
+                {
+                    _root.Children.Add(reveal);
+                }
+                reveal.Completed += delegate
+                {
+                    DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260));
+                    fade.Completed += delegate
+                    {
+                        _root.Children.Remove(reveal);
+                        if (_startupReveal == reveal)
+                        {
+                            _startupReveal = null;
+                        }
+                    };
+                    reveal.BeginAnimation(OpacityProperty, fade);
+
+                    if (_cardContent != null)
+                    {
+                        ScaleTransform scale = new ScaleTransform(0.985, 0.985);
+                        _cardContent.RenderTransformOrigin = new Point(0.5, 0.5);
+                        _cardContent.RenderTransform = scale;
+                        DoubleAnimation grow = new DoubleAnimation(0.985, 1.0,
+                            TimeSpan.FromMilliseconds(480));
+                        grow.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+                        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+                        scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+                        DoubleAnimation bright = new DoubleAnimation(0, 1,
+                            TimeSpan.FromMilliseconds(420));
+                        bright.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+                        _cardContent.BeginAnimation(OpacityProperty, bright);
+                    }
+                };
+                reveal.Loaded += delegate { reveal.Start(); };
+                if (reveal.IsLoaded)
+                {
+                    reveal.Start();
+                }
+            }
+            catch
+            {
+                if (_cardContent != null)
+                {
+                    _cardContent.Opacity = 1;
+                }
             }
         }
 
@@ -1603,8 +1715,8 @@ namespace SeptemberCountdown
             _previewTheme = _settings.Theme;
             _previewDisplayMode = _displayMode;
             _previewShimmer = _settings.Shimmer;
-            _previewGlassDigits = _settings.GlassDigits;
             _previewSandDigits = _settings.SandDigits;
+            _previewSandPalette = _settings.SandPalette;
             if (!_settingsExpanded)
             {
                 ExpandForSettings();
@@ -1646,18 +1758,24 @@ namespace SeptemberCountdown
             _autoStartToggle.IsChecked = _settings.AutoStart;
             _starModeToggle.IsChecked = _settings.StarMode;
             _starIdleBox.Text = _settings.StarIdleMinutes.ToString(CultureInfo.InvariantCulture);
+            if (_nebulaToggle != null)
+            {
+                _nebulaToggle.IsChecked = _settings.RandomNebula;
+            }
             UpdateStarIdlePanelVisibility();
+            UpdateNebulaPanelVisibility();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = _settings.Shimmer;
             _shimmerGradientToggle.IsChecked = _settings.ShimmerGradient;
-            _glassDigitsToggle.IsChecked = _settings.GlassDigits;
             _sandToggle.IsChecked = _settings.SandDigits;
             _syncingDigitToggles = false;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
-            _previewGlassDigits = _settings.GlassDigits;
             _previewSandDigits = _settings.SandDigits;
+            _previewSandPalette = _settings.SandPalette;
             UpdateShimmerGradientVisibility();
+            UpdateSandPaletteVisibility();
+            UpdateSandPaletteSelection(_previewSandPalette);
             _previewDisplayMode = _displayMode;
             UpdateEffectSelection(_previewDisplayMode);
             _updateFeedBox.Text = _settings.UpdateFeed;
@@ -1694,8 +1812,8 @@ namespace SeptemberCountdown
 
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
-            _previewGlassDigits = _settings.GlassDigits;
             _previewSandDigits = _settings.SandDigits;
+            _previewSandPalette = _settings.SandPalette;
             ApplyDigitEffects();
 
             bool restoreCompact = _settingsExpanded && !_switchingMode;
@@ -1799,9 +1917,9 @@ namespace SeptemberCountdown
                 return;
             }
 
-            bool glassDigits = _glassDigitsToggle.IsChecked == true;
+            bool shimmer = _shimmerToggle.IsChecked == true;
             bool sandDigits = _sandToggle.IsChecked == true;
-            if (glassDigits && sandDigits)
+            if (shimmer && sandDigits)
             {
                 sandDigits = false;
             }
@@ -1809,16 +1927,17 @@ namespace SeptemberCountdown
             _settings.Topmost = _topmostToggle.IsChecked == true;
             _settings.ShowSeconds = _secondsToggle.IsChecked == true;
             _settings.AutoStart = autoStart;
-            _settings.Shimmer = _shimmerToggle.IsChecked == true;
+            _settings.Shimmer = shimmer;
             _settings.ShimmerGradient = _shimmerGradientToggle.IsChecked == true;
-            _settings.GlassDigits = glassDigits;
             _settings.SandDigits = sandDigits;
+            _settings.SandPalette = string.IsNullOrEmpty(_previewSandPalette) ? "gold" : _previewSandPalette;
             _settings.UpdateFeed = updateFeed;
             _settings.StarMode = _starModeToggle.IsChecked == true;
             _settings.StarIdleMinutes = starIdleMinutes;
+            _settings.RandomNebula = _nebulaToggle == null || _nebulaToggle.IsChecked == true;
             _settings.Theme = _previewTheme;
             string newDisplayMode = _previewDisplayMode;
-            if (newDisplayMode != "glass" && newDisplayMode != "liquid" && newDisplayMode != "clear")
+            if (newDisplayMode != "glass" && newDisplayMode != "clear")
             {
                 newDisplayMode = "glass";
             }
@@ -1836,8 +1955,8 @@ namespace SeptemberCountdown
             _lastSecondText = null;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
-            _previewGlassDigits = _settings.GlassDigits;
             _previewSandDigits = _settings.SandDigits;
+            _previewSandPalette = _settings.SandPalette;
 
             if (newDisplayMode != _displayMode)
             {
@@ -2002,20 +2121,26 @@ namespace SeptemberCountdown
             _autoStartToggle.IsChecked = defaults.AutoStart;
             _starModeToggle.IsChecked = defaults.StarMode;
             _starIdleBox.Text = defaults.StarIdleMinutes.ToString(CultureInfo.InvariantCulture);
+            if (_nebulaToggle != null)
+            {
+                _nebulaToggle.IsChecked = defaults.RandomNebula;
+            }
             UpdateStarIdlePanelVisibility();
+            UpdateNebulaPanelVisibility();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = defaults.Shimmer;
             _shimmerGradientToggle.IsChecked = defaults.ShimmerGradient;
-            _glassDigitsToggle.IsChecked = defaults.GlassDigits;
             _sandToggle.IsChecked = defaults.SandDigits;
             _syncingDigitToggles = false;
             _previewTheme = defaults.Theme;
             _previewDisplayMode = defaults.DisplayMode;
             _previewShimmer = defaults.Shimmer;
             _previewShimmerGradient = defaults.ShimmerGradient;
-            _previewGlassDigits = defaults.GlassDigits;
             _previewSandDigits = defaults.SandDigits;
+            _previewSandPalette = defaults.SandPalette;
             UpdateShimmerGradientVisibility();
+            UpdateSandPaletteVisibility();
+            UpdateSandPaletteSelection(_previewSandPalette);
             _updateFeedBox.Text = defaults.UpdateFeed;
             _updateStatusText.Text = "当前版本 v" + UpdateService.CurrentVersion.ToString(3);
             _updateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(138, 153, 175));
@@ -2102,7 +2227,7 @@ namespace SeptemberCountdown
 
         private void UpdateEffectSelection(string mode)
         {
-            Button[] buttons = new Button[] { _effectGlass, _effectLiquid, _effectClear };
+            Button[] buttons = new Button[] { _effectGlass, _effectClear };
             Color normalBorder = Color.FromArgb(24, 255, 255, 255);
             Color normalBackground = Color.FromArgb(11, 255, 255, 255);
             Brush accent = _root.Resources.Contains("AccentBrush")
@@ -2288,29 +2413,30 @@ namespace SeptemberCountdown
                 return;
             }
 
-            bool glass = _glassDigitsToggle != null && _glassDigitsToggle.IsChecked == true;
+            bool shimmer = _shimmerToggle != null && _shimmerToggle.IsChecked == true;
             bool sand = _sandToggle != null && _sandToggle.IsChecked == true;
-            if (glass && sand)
+            if (shimmer && sand)
             {
                 _syncingDigitToggles = true;
-                if (sender == _glassDigitsToggle)
+                if (sender == _sandToggle)
+                {
+                    _shimmerToggle.IsChecked = false;
+                    shimmer = false;
+                }
+                else
                 {
                     _sandToggle.IsChecked = false;
                     sand = false;
                 }
-                else
-                {
-                    _glassDigitsToggle.IsChecked = false;
-                    glass = false;
-                }
                 _syncingDigitToggles = false;
             }
 
-            _previewShimmer = _shimmerToggle != null && _shimmerToggle.IsChecked == true;
-            _previewShimmerGradient = _shimmerGradientToggle != null && _shimmerGradientToggle.IsChecked == true;
-            _previewGlassDigits = glass;
+            _previewShimmer = shimmer;
+            _previewShimmerGradient = _shimmerGradientToggle != null &&
+                _shimmerGradientToggle.IsChecked == true;
             _previewSandDigits = sand;
             UpdateShimmerGradientVisibility();
+            UpdateSandPaletteVisibility();
             ApplyDigitEffects();
             if (_validationText != null)
             {
@@ -2326,6 +2452,79 @@ namespace SeptemberCountdown
             }
             bool visible = _shimmerToggle != null && _shimmerToggle.IsChecked == true;
             _shimmerGradientPanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateSandPaletteVisibility()
+        {
+            if (_sandPalettePanel == null)
+            {
+                return;
+            }
+            bool visible = _sandToggle != null && _sandToggle.IsChecked == true;
+            _sandPalettePanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateSandPaletteSelection(string key)
+        {
+            Button[] buttons = new Button[]
+            {
+                _sandGold, _sandRose, _sandIce, _sandJade, _sandAmethyst
+            };
+            Brush accent = _root.Resources.Contains("AccentBrush")
+                ? (Brush)_root.Resources["AccentBrush"]
+                : Brushes.White;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button button = buttons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+                bool selected = button.Tag != null && button.Tag.ToString() == key;
+                button.BorderThickness = new Thickness(selected ? 1.5 : 1);
+                button.BorderBrush = selected
+                    ? accent
+                    : new SolidColorBrush(Color.FromArgb(24, 255, 255, 255));
+                button.Background = selected
+                    ? new SolidColorBrush(Color.FromArgb(30, 255, 255, 255))
+                    : new SolidColorBrush(Color.FromArgb(11, 255, 255, 255));
+            }
+        }
+
+        private void OnSandPaletteClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null || button.Tag == null)
+            {
+                return;
+            }
+            _previewSandPalette = button.Tag.ToString();
+            UpdateSandPaletteSelection(_previewSandPalette);
+            ApplyDigitEffects();
+        }
+
+        private void UpdateNebulaPanelVisibility()
+        {
+            if (_nebulaPanel == null)
+            {
+                return;
+            }
+            bool visible = _starModeToggle != null && _starModeToggle.IsChecked == true;
+            _nebulaPanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void OnNebulaToggleChanged(object sender, RoutedEventArgs e)
+        {
+            if (_validationText != null)
+            {
+                _validationText.Text = "";
+            }
+        }
+
+        private void OnNebulaShuffleClick(object sender, RoutedEventArgs e)
+        {
+            _forceRandomNebula = true;
+            EnterStarMode();
         }
 
         private void OnDragAreaMouseRightButtonUp(object sender, MouseButtonEventArgs e)
@@ -2360,6 +2559,7 @@ namespace SeptemberCountdown
         private void OnStarModeToggleChanged(object sender, RoutedEventArgs e)
         {
             UpdateStarIdlePanelVisibility();
+            UpdateNebulaPanelVisibility();
             if (_validationText != null)
             {
                 _validationText.Text = "";
@@ -2408,8 +2608,18 @@ namespace SeptemberCountdown
 
             ThemePalette palette = GetPalette(_settings.Theme);
             Point center = PointToScreen(new Point(Width / 2.0, Height / 2.0));
+            bool randomNebula = _settings.RandomNebula;
+            if (_settingsOpen && _nebulaToggle != null)
+            {
+                randomNebula = _nebulaToggle.IsChecked == true;
+            }
+            NebulaProfile nebulaProfile = (_forceRandomNebula || randomNebula)
+                ? NebulaProfile.CreateRandom(new Random())
+                : null;
+            _forceRandomNebula = false;
             StarWindow star = new StarWindow(_settings, this, center,
-                palette.Accent1, palette.Accent2, palette.A, palette.B, palette.C, palette.D);
+                palette.Accent1, palette.Accent2, palette.A, palette.B, palette.C, palette.D,
+                nebulaProfile);
             _starWindow = star;
             star.Closed += delegate
             {
@@ -2546,7 +2756,7 @@ namespace SeptemberCountdown
                         : "https://github.com/wyft2/SeptemberCountdown/releases/latest");
                 string message = "发现新版本 v" + latest.ToString(3) +
                     "（当前 v" + current.ToString(3) + "）" + notes + notice +
-                    "\n\n是否打开下载页？";
+                    "\n\n是否打开安装包下载页？下载后运行 Setup.exe 即可覆盖安装。";
                 if (MessageBox.Show(message, "检查更新", MessageBoxButton.YesNo,
                         MessageBoxImage.Information) == MessageBoxResult.Yes)
                 {
