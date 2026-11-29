@@ -22,6 +22,7 @@ namespace SeptemberCountdown
         private readonly Color _nebula2;
         private readonly Color _nebula3;
         private readonly Color _nebula4;
+        private readonly NebulaProfile _nebulaProfile;
         private readonly TranslateTransform _contentShift = new TranslateTransform();
         private readonly ScaleTransform _contentScale = new ScaleTransform(0.92, 0.92);
         private readonly ScaleTransform _skyScale = new ScaleTransform(0.92, 0.92);
@@ -44,7 +45,8 @@ namespace SeptemberCountdown
         private bool _closed;
 
         internal StarWindow(AppSettings settings, Window owner, Point ownerCenterScreen,
-            Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3, Color nebula4)
+            Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3, Color nebula4,
+            NebulaProfile nebulaProfile)
         {
             _settings = settings;
             _ownerCenterScreen = ownerCenterScreen;
@@ -54,9 +56,11 @@ namespace SeptemberCountdown
             _nebula2 = nebula2;
             _nebula3 = nebula3;
             _nebula4 = nebula4;
+            _nebulaProfile = nebulaProfile;
 
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
+            AllowsTransparency = false;
             ShowInTaskbar = false;
             Topmost = true;
             Background = Brushes.Black;
@@ -102,7 +106,7 @@ namespace SeptemberCountdown
             _starfield.Opacity = 0;
             root.Children.Add(_starfield);
 
-            _galaxyRing = new GalaxyRing();
+            _galaxyRing = new GalaxyRing(_nebulaProfile);
             _galaxyRing.RenderTransform = _galaxyScale;
             _galaxyRing.RenderTransformOrigin = new Point(0.5, 0.5);
             _galaxyRing.Opacity = 0;
