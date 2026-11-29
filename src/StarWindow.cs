@@ -34,6 +34,12 @@ namespace SeptemberCountdown
         private TextBlock _hintText;
         private Grid _contentGrid;
         private Starfield _starfield;
+        private GalaxyRing _galaxyRing;
+        private ScaleTransform _galaxyScale = new ScaleTransform(0.9, 0.9);
+        private FrameworkElement _clockPanel;
+        private TextBlock _clockMain;
+        private TextBlock _clockSeconds;
+        private TextBlock _clockDate;
         private DispatcherTimer _timer;
         private bool _closed;
 
@@ -95,6 +101,12 @@ namespace SeptemberCountdown
             _starfield.RenderTransformOrigin = new Point(0.5, 0.5);
             _starfield.Opacity = 0;
             root.Children.Add(_starfield);
+
+            _galaxyRing = new GalaxyRing();
+            _galaxyRing.RenderTransform = _galaxyScale;
+            _galaxyRing.RenderTransformOrigin = new Point(0.5, 0.5);
+            _galaxyRing.Opacity = 0;
+            root.Children.Add(_galaxyRing);
 
             Grid content = new Grid();
             _contentGrid = content;
@@ -182,7 +194,91 @@ namespace SeptemberCountdown
             content.Children.Add(_hintText);
 
             root.Children.Add(content);
+            _clockPanel = BuildClockPanel();
+            root.Children.Add(_clockPanel);
             Content = root;
+        }
+
+        private FrameworkElement BuildClockPanel()
+        {
+            StackPanel clock = new StackPanel();
+            clock.HorizontalAlignment = HorizontalAlignment.Right;
+            clock.VerticalAlignment = VerticalAlignment.Top;
+            clock.Margin = new Thickness(0, 48, 72, 0);
+            clock.Opacity = 0;
+
+            Border line = new Border();
+            line.Width = 44;
+            line.Height = 2;
+            line.HorizontalAlignment = HorizontalAlignment.Right;
+            line.Margin = new Thickness(0, 0, 0, 9);
+            LinearGradientBrush lineBrush = new LinearGradientBrush();
+            lineBrush.StartPoint = new Point(0, 0);
+            lineBrush.EndPoint = new Point(1, 0);
+            lineBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0, _accent1.R, _accent1.G, _accent1.B), 0));
+            lineBrush.GradientStops.Add(new GradientStop(_accent1, 0.45));
+            lineBrush.GradientStops.Add(new GradientStop(_accent2, 1));
+            line.Background = lineBrush;
+            clock.Children.Add(line);
+
+            TextBlock label = CreateClockText("S Y S T E M   T I M E", 8.5, FontWeights.SemiBold,
+                Lighten(_accent2, 0.25));
+            label.HorizontalAlignment = HorizontalAlignment.Right;
+            label.Opacity = 0.88;
+            clock.Children.Add(label);
+
+            StackPanel timeRow = new StackPanel();
+            timeRow.Orientation = Orientation.Horizontal;
+            timeRow.HorizontalAlignment = HorizontalAlignment.Right;
+            timeRow.Margin = new Thickness(0, 2, 0, 0);
+
+            _clockMain = CreateClockText("00:00", 52, FontWeights.Light,
+                Color.FromRgb(245, 248, 255));
+            timeRow.Children.Add(_clockMain);
+
+            _clockSeconds = CreateClockText("00", 28, FontWeights.Light,
+                Lighten(_accent2, 0.22));
+            _clockSeconds.Margin = new Thickness(7, 0, 0, 9);
+            _clockSeconds.VerticalAlignment = VerticalAlignment.Bottom;
+            timeRow.Children.Add(_clockSeconds);
+            clock.Children.Add(timeRow);
+
+            _clockDate = CreateClockText("0000.00.00", 11, FontWeights.Normal,
+                Color.FromRgb(170, 186, 210));
+            _clockDate.HorizontalAlignment = HorizontalAlignment.Right;
+            _clockDate.Margin = new Thickness(0, 3, 0, 0);
+            clock.Children.Add(_clockDate);
+
+            return clock;
+        }
+
+        private static TextBlock CreateClockText(string text, double size, FontWeight weight,
+            Color color)
+        {
+            TextBlock block = new TextBlock();
+            block.Text = text;
+            block.FontFamily = new FontFamily("Bahnschrift Light, Bahnschrift, Segoe UI Light");
+            block.FontSize = size;
+            block.FontWeight = weight;
+            block.Foreground = new SolidColorBrush(color);
+            TextOptions.SetTextFormattingMode(block, TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(block, TextRenderingMode.Grayscale);
+            DropShadowEffect shadow = new DropShadowEffect();
+            shadow.BlurRadius = 16;
+            shadow.ShadowDepth = 2;
+            shadow.Direction = 270;
+            shadow.Color = Color.FromArgb(220, 0, 0, 0);
+            shadow.Opacity = 0.85;
+            block.Effect = shadow;
+            return block;
+        }
+
+        private static Color Lighten(Color color, double amount)
+        {
+            int r = (int)Math.Min(255, color.R + (255 - color.R) * amount);
+            int g = (int)Math.Min(255, color.G + (255 - color.G) * amount);
+            int b = (int)Math.Min(255, color.B + (255 - color.B) * amount);
+            return Color.FromRgb((byte)r, (byte)g, (byte)b);
         }
 
         private static TextBlock CreateText(string text, double size, FontWeight weight,
@@ -240,6 +336,22 @@ namespace SeptemberCountdown
             _skyScale.BeginAnimation(ScaleTransform.ScaleXProperty, skyScaleX);
             _skyScale.BeginAnimation(ScaleTransform.ScaleYProperty, skyScaleX);
 
+            DoubleAnimation ringFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(1000));
+            ringFade.BeginTime = TimeSpan.FromMilliseconds(180);
+            ringFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+            _galaxyRing.BeginAnimation(OpacityProperty, ringFade);
+
+            DoubleAnimation ringScale = new DoubleAnimation(0.9, 1, TimeSpan.FromMilliseconds(1200));
+            ringScale.BeginTime = TimeSpan.FromMilliseconds(120);
+            ringScale.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+            _galaxyScale.BeginAnimation(ScaleTransform.ScaleXProperty, ringScale);
+            _galaxyScale.BeginAnimation(ScaleTransform.ScaleYProperty, ringScale);
+
+            DoubleAnimation clockFade = new DoubleAnimation(0, 0.96, TimeSpan.FromMilliseconds(650));
+            clockFade.BeginTime = TimeSpan.FromMilliseconds(650);
+            clockFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+            _clockPanel.BeginAnimation(OpacityProperty, clockFade);
+
             DoubleAnimation contentFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700));
             contentFade.BeginTime = TimeSpan.FromMilliseconds(80);
             contentFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -290,6 +402,30 @@ namespace SeptemberCountdown
             _secondsText.Text = seconds.ToString("00", CultureInfo.InvariantCulture);
             _secondsGroup.Visibility = _settings.ShowSeconds ? Visibility.Visible : Visibility.Collapsed;
             _nameText.Text = _settings.Name;
+            UpdateSystemClock();
+        }
+
+        private void UpdateSystemClock()
+        {
+            DateTime now = DateTime.Now;
+            _clockMain.Text = now.ToString("HH:mm", CultureInfo.InvariantCulture);
+            _clockSeconds.Text = now.ToString("ss", CultureInfo.InvariantCulture);
+            _clockDate.Text = now.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture) +
+                " · " + WeekdayName(now.DayOfWeek);
+        }
+
+        private static string WeekdayName(DayOfWeek day)
+        {
+            switch (day)
+            {
+                case DayOfWeek.Monday: return "周一";
+                case DayOfWeek.Tuesday: return "周二";
+                case DayOfWeek.Wednesday: return "周三";
+                case DayOfWeek.Thursday: return "周四";
+                case DayOfWeek.Friday: return "周五";
+                case DayOfWeek.Saturday: return "周六";
+                default: return "周日";
+            }
         }
 
         private void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
