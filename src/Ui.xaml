@@ -1000,7 +1000,7 @@
 
                         <TextBlock Text="显示效果" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
-                        <UniformGrid Columns="3" Margin="0,9,0,0">
+                        <UniformGrid Columns="2" Margin="0,9,0,0">
                             <Button x:Name="EffectGlass" Style="{StaticResource ThemeButton}" Tag="glass"
                                     Margin="0,0,7,0" AutomationProperties.Name="液态玻璃效果">
                                 <StackPanel>
@@ -1013,26 +1013,7 @@
                                                HorizontalAlignment="Center" Margin="0,5,0,0" Foreground="#C9D4E4"/>
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="EffectLiquid" Style="{StaticResource ThemeButton}" Tag="liquid"
-                                    Margin="0,0,7,0" AutomationProperties.Name="液态透明效果">
-                                <StackPanel>
-                                    <Border Height="28" CornerRadius="8">
-                                        <Border.Background>
-                                            <RadialGradientBrush GradientOrigin="0.35,0.5" Center="0.5,0.5"
-                                                                 RadiusX="0.65" RadiusY="0.8">
-                                                <GradientStop Color="#A08B5CF6" Offset="0"/>
-                                                <GradientStop Color="#4213D9F5" Offset="0.58"/>
-                                                <GradientStop Color="#0A13D9F5" Offset="1"/>
-                                            </RadialGradientBrush>
-                                        </Border.Background>
-                                        <TextBlock Text="53" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                                   FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="液态透明" FontFamily="Microsoft YaHei UI" FontSize="10"
-                                               HorizontalAlignment="Center" Margin="0,5,0,0" Foreground="#C9D4E4"/>
-                                </StackPanel>
-                            </Button>
+
                             <Button x:Name="EffectClear" Style="{StaticResource ThemeButton}" Tag="clear"
                                     AutomationProperties.Name="纯透明效果">
                                 <StackPanel>
@@ -1046,7 +1027,7 @@
                                 </StackPanel>
                             </Button>
                         </UniformGrid>
-                        <TextBlock Text="三种效果都只保留中间的倒计时，不再显示卡片边框；液态玻璃带系统亚克力模糊。双击倒计时或右键倒计时可打开设置。"
+                        <TextBlock Text="两种效果都只保留中间的倒计时，不再显示卡片边框；纯透明使用真正的无边框窗口，液态玻璃带系统亚克力模糊。双击倒计时或右键倒计时可打开设置。"
                                    FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                    Margin="0,7,0,0" TextWrapping="Wrap"/>
 
@@ -1084,17 +1065,7 @@
                             </Grid>
                         </Border>
 
-                        <Grid Height="63">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="透明玻璃数字" FontFamily="Microsoft YaHei UI" FontSize="12.5"
-                                           Foreground="#E6ECF6"/>
-                                <TextBlock Text="数字呈透明玻璃圆柱体，带高光、边缘反光和折射感" FontFamily="Microsoft YaHei UI"
-                                           FontSize="9.5" Foreground="#90A0B6" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <ToggleButton x:Name="GlassDigitsToggle" Style="{StaticResource Switch}"
-                                          HorizontalAlignment="Right" VerticalAlignment="Center"
-                                          AutomationProperties.Name="透明玻璃数字开关"/>
-                        </Grid>
+
 
                         <Grid Height="67">
                             <StackPanel VerticalAlignment="Center">
@@ -1108,7 +1079,98 @@
                                           AutomationProperties.Name="数字流沙开关"/>
                         </Grid>
 
-                        <TextBlock Text="流光可以和玻璃/流沙叠加；透明玻璃数字与数字流沙互斥，开启一个会自动关闭另一个。"
+                        <Border x:Name="SandPalettePanel" Visibility="Collapsed"
+                                BorderBrush="#2EFFFFFF" BorderThickness="2,0,0,0" Padding="12,0,0,0"
+                                Margin="0,0,0,3">
+                            <StackPanel Margin="0,4,0,4">
+                                <TextBlock Text="流沙配色" FontFamily="Microsoft YaHei UI" FontSize="11.5"
+                                           Foreground="#E6ECF6"/>
+                                <UniformGrid Columns="5" Margin="0,7,0,0">
+                                    <Button x:Name="SandGold" Style="{StaticResource ThemeButton}" Tag="gold"
+                                            Margin="0,0,5,0" AutomationProperties.Name="流金配色">
+                                        <StackPanel>
+                                            <Border Height="15" CornerRadius="5">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#FFF6E0" Offset="0"/>
+                                                        <GradientStop Color="#E0AC68" Offset="0.55"/>
+                                                        <GradientStop Color="#A8662A" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="流金" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="#C9D4E4"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SandRose" Style="{StaticResource ThemeButton}" Tag="rose"
+                                            Margin="0,0,5,0" AutomationProperties.Name="玫瑰流沙配色">
+                                        <StackPanel>
+                                            <Border Height="15" CornerRadius="5">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#FFF1F2" Offset="0"/>
+                                                        <GradientStop Color="#F9A8D4" Offset="0.55"/>
+                                                        <GradientStop Color="#BE185D" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="玫瑰" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="#C9D4E4"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SandIce" Style="{StaticResource ThemeButton}" Tag="ice"
+                                            Margin="0,0,5,0" AutomationProperties.Name="冰蓝流沙配色">
+                                        <StackPanel>
+                                            <Border Height="15" CornerRadius="5">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#F0F9FF" Offset="0"/>
+                                                        <GradientStop Color="#7DD3FC" Offset="0.55"/>
+                                                        <GradientStop Color="#0369A1" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="冰蓝" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="#C9D4E4"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SandJade" Style="{StaticResource ThemeButton}" Tag="jade"
+                                            Margin="0,0,5,0" AutomationProperties.Name="翡翠流沙配色">
+                                        <StackPanel>
+                                            <Border Height="15" CornerRadius="5">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#ECFDF5" Offset="0"/>
+                                                        <GradientStop Color="#6EE7B7" Offset="0.55"/>
+                                                        <GradientStop Color="#047857" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="翡翠" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="#C9D4E4"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SandAmethyst" Style="{StaticResource ThemeButton}" Tag="amethyst"
+                                            AutomationProperties.Name="紫晶流沙配色">
+                                        <StackPanel>
+                                            <Border Height="15" CornerRadius="5">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#F5F3FF" Offset="0"/>
+                                                        <GradientStop Color="#C4B5FD" Offset="0.55"/>
+                                                        <GradientStop Color="#6D28D9" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="紫晶" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                                       HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="#C9D4E4"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="数字流光与数字流沙互斥，开启一个会自动关闭另一个。"
                                    FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                    Margin="0,2,0,0" TextWrapping="Wrap"/>
 
@@ -1193,6 +1255,32 @@
                                     Content="预览星空" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" Margin="0,2,0,0"
                                     AutomationProperties.Name="预览星空"/>
+                            <Border x:Name="NebulaPanel" Visibility="Collapsed"
+                                    BorderBrush="#2EFFFFFF" BorderThickness="2,0,0,0"
+                                    Padding="12,0,0,0" Margin="0,7,0,0">
+                                <StackPanel Margin="0,4,0,4">
+                                    <Grid Height="48">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="星云" FontFamily="Microsoft YaHei UI" FontSize="11.5"
+                                                       Foreground="#E6ECF6"/>
+                                            <TextBlock Text="每次进入星空时随机生成星云的颜色和形态"
+                                                       FontFamily="Microsoft YaHei UI" FontSize="9.5"
+                                                       Foreground="#90A0B6" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <ToggleButton x:Name="NebulaRandomToggle" Style="{StaticResource Switch}"
+                                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                      AutomationProperties.Name="随机星云开关"/>
+                                    </Grid>
+                                    <Button x:Name="NebulaShuffleButton" Style="{StaticResource GhostButton}"
+                                            Content="换一朵星云预览" Padding="12,5" FontSize="10"
+                                            HorizontalAlignment="Left" Margin="0,2,0,0"
+                                            AutomationProperties.Name="换一朵星云预览"/>
+                                    <TextBlock x:Name="NebulaHintText"
+                                               Text="随机星云会从猎户座、玫瑰星云、蟹状星云、环状星云等配色中生成。"
+                                               FontFamily="Microsoft YaHei UI" FontSize="9.5"
+                                               Foreground="#8A99AF" Margin="0,5,0,2" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
                             <TextBlock Text="进入星空后点击任意位置、按 Esc 或空格退出；不会影响倒计时目标时间。"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        Margin="0,5,0,2" TextWrapping="Wrap"/>
@@ -1333,9 +1421,9 @@
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v1.9"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.0"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v1.9" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.0" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1351,7 +1439,7 @@
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v1.9.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.0.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
