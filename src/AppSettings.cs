@@ -18,10 +18,11 @@ namespace SeptemberCountdown
         public string DisplayMode { get; set; }
         public bool Shimmer { get; set; }
         public bool ShimmerGradient { get; set; }
-        public bool GlassDigits { get; set; }
         public bool SandDigits { get; set; }
+        public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
         public bool StarMode { get; set; }
+        public bool RandomNebula { get; set; }
         public int StarIdleMinutes { get; set; }
         public bool HasPosition { get; set; }
         public double Left { get; set; }
@@ -42,15 +43,16 @@ namespace SeptemberCountdown
             DisplayMode = "glass";
             Shimmer = false;
             ShimmerGradient = false;
-            GlassDigits = false;
             SandDigits = false;
+            SandPalette = "gold";
             UpdateFeed = "";
             StarMode = false;
+            RandomNebula = true;
             StarIdleMinutes = 1;
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 9;
+            Version = 10;
         }
 
         public static string SettingsDirectory
@@ -112,10 +114,11 @@ namespace SeptemberCountdown
             copy.DisplayMode = DisplayMode;
             copy.Shimmer = Shimmer;
             copy.ShimmerGradient = ShimmerGradient;
-            copy.GlassDigits = GlassDigits;
             copy.SandDigits = SandDigits;
+            copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
             copy.StarMode = StarMode;
+            copy.RandomNebula = RandomNebula;
             copy.StarIdleMinutes = StarIdleMinutes;
             copy.HasPosition = HasPosition;
             copy.Left = Left;
@@ -168,15 +171,25 @@ namespace SeptemberCountdown
                 {
                     loaded.Theme = fallback.Theme;
                 }
+                if (loaded.DisplayMode == "liquid")
+                {
+                    loaded.DisplayMode = "clear";
+                }
                 if (string.IsNullOrEmpty(loaded.DisplayMode) ||
-                    (loaded.DisplayMode != "glass" && loaded.DisplayMode != "liquid" &&
-                     loaded.DisplayMode != "clear"))
+                    (loaded.DisplayMode != "glass" && loaded.DisplayMode != "clear"))
                 {
                     loaded.DisplayMode = fallback.DisplayMode;
                 }
-                if (loaded.GlassDigits && loaded.SandDigits)
+                if (loaded.Shimmer && loaded.SandDigits)
                 {
                     loaded.SandDigits = false;
+                }
+                if (string.IsNullOrEmpty(loaded.SandPalette) ||
+                    (loaded.SandPalette != "gold" && loaded.SandPalette != "rose" &&
+                     loaded.SandPalette != "ice" && loaded.SandPalette != "jade" &&
+                     loaded.SandPalette != "amethyst"))
+                {
+                    loaded.SandPalette = "gold";
                 }
                 if (loaded.StarIdleMinutes < 1 || loaded.StarIdleMinutes > 120)
                 {
@@ -187,7 +200,7 @@ namespace SeptemberCountdown
                     loaded.UpdateFeed = "";
                 }
                 loaded.UpdateFeed = loaded.UpdateFeed.Trim();
-                loaded.Version = 9;
+                loaded.Version = 10;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
