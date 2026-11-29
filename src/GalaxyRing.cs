@@ -7,6 +7,49 @@ using System.Threading.Tasks;
 
 namespace SeptemberCountdown
 {
+    internal sealed class NebulaProfile
+    {
+        public string Name;
+        public Color[] Colors;
+        public int Arms;
+        public double Twist;
+        public double Core;
+        public double Dust;
+        public int Seed;
+
+        public static NebulaProfile CreateRandom(Random random)
+        {
+            Color[][] palettes = new Color[][]
+            {
+                new Color[] { Color.FromRgb(248, 251, 255), Color.FromRgb(125, 211, 252), Color.FromRgb(56, 189, 248), Color.FromRgb(251, 113, 133), Color.FromRgb(30, 27, 75) },
+                new Color[] { Color.FromRgb(255, 241, 242), Color.FromRgb(251, 113, 133), Color.FromRgb(244, 63, 94), Color.FromRgb(190, 18, 60), Color.FromRgb(76, 5, 25) },
+                new Color[] { Color.FromRgb(255, 247, 237), Color.FromRgb(251, 191, 36), Color.FromRgb(249, 115, 22), Color.FromRgb(124, 58, 237), Color.FromRgb(30, 27, 75) },
+                new Color[] { Color.FromRgb(236, 254, 255), Color.FromRgb(103, 232, 249), Color.FromRgb(34, 211, 238), Color.FromRgb(59, 130, 246), Color.FromRgb(23, 37, 84) },
+                new Color[] { Color.FromRgb(255, 240, 246), Color.FromRgb(244, 114, 182), Color.FromRgb(192, 132, 252), Color.FromRgb(109, 40, 217), Color.FromRgb(46, 16, 101) },
+                new Color[] { Color.FromRgb(240, 253, 244), Color.FromRgb(110, 231, 183), Color.FromRgb(52, 211, 153), Color.FromRgb(14, 165, 233), Color.FromRgb(15, 23, 42) },
+                new Color[] { Color.FromRgb(240, 253, 250), Color.FromRgb(94, 234, 212), Color.FromRgb(45, 212, 191), Color.FromRgb(251, 113, 133), Color.FromRgb(30, 27, 75) },
+                new Color[] { Color.FromRgb(255, 247, 237), Color.FromRgb(253, 186, 116), Color.FromRgb(251, 146, 60), Color.FromRgb(232, 121, 249), Color.FromRgb(30, 27, 75) },
+                new Color[] { Color.FromRgb(238, 242, 255), Color.FromRgb(165, 180, 252), Color.FromRgb(129, 140, 248), Color.FromRgb(34, 211, 238), Color.FromRgb(17, 24, 39) },
+                new Color[] { Color.FromRgb(236, 254, 255), Color.FromRgb(103, 232, 249), Color.FromRgb(14, 165, 233), Color.FromRgb(168, 85, 247), Color.FromRgb(30, 27, 75) }
+            };
+            string[] names = new string[]
+            {
+                "猎户座", "玫瑰星云", "蟹状星云", "环状星云", "礁湖星云",
+                "鹰状星云", "面纱星云", "船底座", "女巫星云", "猫眼星云"
+            };
+            int index = random.Next(palettes.Length);
+            NebulaProfile profile = new NebulaProfile();
+            profile.Name = names[index];
+            profile.Colors = palettes[index];
+            profile.Arms = random.Next(100) < 35 ? 3 : 2;
+            profile.Twist = 3.8 + random.NextDouble() * 2.6;
+            profile.Core = 0.10 + random.NextDouble() * 0.06;
+            profile.Dust = 0.38 + random.NextDouble() * 0.28;
+            profile.Seed = random.Next(1, 100000);
+            return profile;
+        }
+    }
+
     internal sealed class GalaxyRing : FrameworkElement
     {
         private const int TextureSize = 512;
@@ -85,20 +128,33 @@ namespace SeptemberCountdown
         private readonly ArmStar[] _armStars = new ArmStar[560];
         private readonly Knot[] _knots = new Knot[24];
         private readonly FieldStar[] _fieldStars = new FieldStar[140];
+        private readonly NebulaProfile _profile;
+        private readonly int _armCount;
+        private readonly double _twist;
+        private readonly double _coreSize;
+        private readonly double _dustAmount;
+        private readonly int _textureSeed;
         private volatile BitmapSource[] _textures;
         private DispatcherTimer _timer;
         private double _time;
         private double _spin;
         private double _textureFade;
 
-        internal GalaxyRing()
+        internal GalaxyRing(NebulaProfile profile = null)
         {
+            _profile = profile;
+            _armCount = profile != null ? profile.Arms : 2;
+            _twist = profile != null ? profile.Twist : 4.6;
+            _coreSize = profile != null ? profile.Core : 0.13;
+            _dustAmount = profile != null ? profile.Dust : 0.5;
+            _textureSeed = profile != null ? profile.Seed : 0;
             IsHitTestVisible = false;
+            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.LowQuality);
 
             for (int i = 0; i < _armStars.Length; i++)
             {
                 ArmStar star = new ArmStar();
-                star.Arm = i % 2;
+                star.Arm = i % _armCount;
                 double seed = _random.NextDouble();
                 star.T = seed * seed;
                 star.Jitter = (_random.NextDouble() - 0.5) * 0.2;
@@ -112,12 +168,12 @@ namespace SeptemberCountdown
                 _armStars[i] = star;
             }
 
-            int knotsPerArm = _knots.Length / 2;
+            int knotsPerArm = (_knots.Length + _armCount - 1) / _armCount;
             for (int i = 0; i < _knots.Length; i++)
             {
                 Knot knot = new Knot();
-                knot.Arm = i % 2;
-                int index = i / 2;
+                knot.Arm = i % _armCount;
+                int index = i / _armCount;
                 knot.T = (index + 0.4) / knotsPerArm;
                 knot.Jitter = (_random.NextDouble() - 0.5) * 0.06;
                 knot.Radial = 0.99 + _random.NextDouble() * 0.02;
@@ -140,10 +196,14 @@ namespace SeptemberCountdown
 
             Task.Run(() =>
             {
-                BitmapSource[] built = new BitmapSource[_palettes.Length];
-                for (int i = 0; i < _palettes.Length; i++)
+                Color[][] palettes = _profile != null
+                    ? new Color[][] { _profile.Colors }
+                    : _palettes;
+                BitmapSource[] built = new BitmapSource[palettes.Length];
+                for (int i = 0; i < palettes.Length; i++)
                 {
-                    built[i] = BuildTexture(_palettes[i]);
+                    built[i] = BuildTexture(palettes[i], _armCount, _twist,
+                        _coreSize, _dustAmount, _textureSeed);
                 }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
@@ -156,12 +216,15 @@ namespace SeptemberCountdown
             Unloaded += OnUnloaded;
         }
 
-        private static BitmapSource BuildTexture(Color[] palette)
+        private static BitmapSource BuildTexture(Color[] palette, int arms, double twist,
+            double coreSize, double dustAmount, int seed)
         {
             int size = TextureSize;
             int stride = size * 4;
             int[] pixels = new int[size * size];
             double half = size / 2.0;
+            double noiseSeed = (seed % 997) * 0.013;
+            double phaseSeed = (seed % 360) * Math.PI / 180.0;
 
             for (int y = 0; y < size; y++)
             {
@@ -182,14 +245,14 @@ namespace SeptemberCountdown
                     }
 
                     double angle = Math.Atan2(ny, nx);
-                    double phase = 2.0 * angle - 4.6 * Math.Log(radius + 0.07);
-                    double arms = Math.Pow(0.5 + 0.5 * Math.Cos(phase), 2.1);
-                    double noise = Fbm(nx * 5.0 + 3.1, ny * 5.0 - 6.7);
-                    double core = Math.Exp(-Math.Pow(radius / 0.13, 2.0));
+                    double phase = arms * angle - twist * Math.Log(radius + 0.07) + phaseSeed;
+                    double armDensity = Math.Pow(0.5 + 0.5 * Math.Cos(phase), 2.1);
+                    double noise = Fbm(nx * 5.0 + 3.1 + noiseSeed, ny * 5.0 - 6.7 + noiseSeed);
+                    double core = Math.Exp(-Math.Pow(radius / coreSize, 2.0));
                     double density = (0.08 + 0.12 * noise +
-                        arms * (0.72 + 0.28 * noise) + core * 0.9) * edge;
+                        armDensity * (0.72 + 0.28 * noise) + core * 0.9) * edge;
                     double dust = Math.Pow(0.5 + 0.5 * Math.Cos(phase + 0.95), 7.0) * edge;
-                    density *= 1.0 - dust * 0.5;
+                    density *= 1.0 - dust * dustAmount;
 
                     int alpha = (int)(Math.Min(1.0, density) * 245.0);
                     if (alpha < 2)
@@ -220,7 +283,7 @@ namespace SeptemberCountdown
                         color = Lerp(palette[3], palette[4], (u - 0.8) / 0.22);
                     }
 
-                    color = Lerp(color, palette[0], Math.Min(0.32, arms * 0.22 + core * 0.4));
+                    color = Lerp(color, palette[0], Math.Min(0.32, armDensity * 0.22 + core * 0.4));
                     double brightness = 0.82 + noise * 0.3;
                     color = Scale(color, brightness);
 
@@ -299,11 +362,14 @@ namespace SeptemberCountdown
             Rect rect = new Rect(cx - drawSize / 2, cy - drawSize * ratio / 2,
                 drawSize, drawSize * ratio);
             int index = (int)(_time / 16.0) % _textures.Length;
-            int next = (index + 1) % _textures.Length;
+            int next = _textures.Length > 1
+                ? (index + 1) % _textures.Length
+                : index;
             double phase = _time / 16.0 - Math.Floor(_time / 16.0);
-            double blend = phase > 0.78 ? SmoothStep(0.78, 1.0, phase) : 0;
+            double blend = _textures.Length > 1 && phase > 0.78
+                ? SmoothStep(0.78, 1.0, phase)
+                : 0;
 
-            context.PushTransform(new RotateTransform(_spin * 180.0 / Math.PI, cx, cy));
             if (blend > 0.001)
             {
                 context.PushOpacity(1.0 - blend);
@@ -317,7 +383,9 @@ namespace SeptemberCountdown
             {
                 context.DrawImage(_textures[index], rect);
             }
-            context.Pop();
+
+            // 环带位置固定，用流动的高光和旋转粒子表现“在转”的感觉
+            DrawGalaxySheen(context, cx, cy, outer, ratio, palette);
 
             DrawCenterShade(context, cx, cy, darkRadius, ratio, palette);
 
@@ -391,6 +459,32 @@ namespace SeptemberCountdown
             context.Pop();
         }
 
+        private void DrawGalaxySheen(DrawingContext context, double cx, double cy,
+            double outer, double ratio, Color[] palette)
+        {
+            double angle = _time * 0.18;
+            DrawSheen(context, cx, cy, outer, ratio, palette, angle, 30, 0.36);
+            DrawSheen(context, cx, cy, outer, ratio, palette, angle + Math.PI, 14, 0.3);
+        }
+
+        private static void DrawSheen(DrawingContext context, double cx, double cy,
+            double outer, double ratio, Color[] palette, double angle,
+            byte alpha, double size)
+        {
+            double x = cx + Math.Cos(angle) * outer * 0.5;
+            double y = cy + Math.Sin(angle) * outer * 0.5 * ratio;
+            RadialGradientBrush brush = new RadialGradientBrush();
+            brush.Center = new Point(0.5, 0.5);
+            brush.GradientStops.Add(new GradientStop(
+                Color.FromArgb(alpha, 255, 244, 252), 0.0));
+            brush.GradientStops.Add(new GradientStop(
+                WithAlpha(palette[0], (byte)(alpha / 2)), 0.4));
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 1.0));
+            brush.Freeze();
+            context.DrawEllipse(brush, null, new Point(x, y),
+                outer * size, outer * size * ratio);
+        }
+
         private static void DrawBackgroundShade(DrawingContext context, double cx, double cy,
             double outer)
         {
@@ -460,18 +554,22 @@ namespace SeptemberCountdown
                 inner * 1.25, inner * 1.25 * ratio);
         }
 
-        private static void ArmPoint(int arm, double t, double jitter, double radial,
+        private void ArmPoint(int arm, double t, double jitter, double radial,
             double spin, double turns, double inner, double outer, double ratio,
             out double x, out double y)
         {
             double radius = (inner + (outer - inner) * t) * radial;
-            double angle = arm * Math.PI + t * turns * Math.PI * 2 + jitter + spin;
+            double angle = arm * (Math.PI * 2.0 / _armCount) + t * turns * Math.PI * 2 + jitter + spin;
             x = Math.Cos(angle) * radius;
             y = Math.Sin(angle) * radius * ratio;
         }
 
         private Color[] CurrentPalette()
         {
+            if (_profile != null)
+            {
+                return _profile.Colors;
+            }
             double t = _time / 16.0;
             int index = (int)Math.Floor(t) % _palettes.Length;
             int next = (index + 1) % _palettes.Length;
