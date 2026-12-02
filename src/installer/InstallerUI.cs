@@ -483,9 +483,17 @@ namespace SeptemberCountdown.Setup
                 {
                     if (stream != null)
                     {
-                        BitmapFrame frame = BitmapFrame.Create(stream,
+                        BitmapDecoder decoder = BitmapDecoder.Create(stream,
                             BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                        return frame;
+                        BitmapFrame best = null;
+                        foreach (BitmapFrame frame in decoder.Frames)
+                        {
+                            if (best == null || frame.PixelWidth > best.PixelWidth)
+                            {
+                                best = frame;
+                            }
+                        }
+                        return best ?? decoder.Frames[0];
                     }
                 }
             }
