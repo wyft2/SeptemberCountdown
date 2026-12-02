@@ -188,6 +188,7 @@ namespace SeptemberCountdown
         private Button _menuUpdateButton;
         private DispatcherTimer _starIdleTimer;
         private StarWindow _starWindow;
+        private SettingsWindow _settingsWindow;
 
         private Forms.NotifyIcon _tray;
         private Forms.ToolStripMenuItem _trayTopmostItem;
@@ -282,9 +283,20 @@ namespace SeptemberCountdown
         private void ConfigureWindow()
         {
             bool transparent = IsTransparentWindow();
+            bool glass = IsGlassMode();
             Title = "九月倒计时";
-            Width = 680;
-            Height = 300;
+            if (glass)
+            {
+                SizeToContent = SizeToContent.Manual;
+                Width = 680;
+                Height = 300;
+            }
+            else
+            {
+                SizeToContent = SizeToContent.WidthAndHeight;
+                MinWidth = 0;
+                MinHeight = 0;
+            }
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             AllowsTransparency = transparent;
@@ -526,6 +538,42 @@ namespace SeptemberCountdown
             _topBar.MouseLeftButtonDown += OnDragAreaMouseDown;
             _mainCard.MouseLeftButtonDown += OnDragAreaMouseDown;
             _mainCard.MouseRightButtonUp += OnDragAreaMouseRightButtonUp;
+            _cardContent.MouseLeftButtonDown += OnDragAreaMouseDown;
+            _cardContent.MouseRightButtonUp += OnDragAreaMouseRightButtonUp;
+
+            DetachSettingsToStandaloneWindow();
+        }
+
+        private void DetachSettingsToStandaloneWindow()
+        {
+            if (_settingsOverlay != null && _root.Children.Contains(_settingsOverlay))
+            {
+                _root.Children.Remove(_settingsOverlay);
+            }
+            if (_settingsOverlay != null && _settingsPanel != null && _settingsOverlay.Children.Contains(_settingsPanel))
+            {
+                _settingsOverlay.Children.Remove(_settingsPanel);
+            }
+            if (_eggToast != null && _root.Children.Contains(_eggToast))
+            {
+                _root.Children.Remove(_eggToast);
+            }
+            if (_eggOverlay != null && _root.Children.Contains(_eggOverlay))
+            {
+                _root.Children.Remove(_eggOverlay);
+            }
+            if (_settingsSlide != null)
+            {
+                _settingsSlide.X = 0;
+            }
+            _settingsWindow = new SettingsWindow(
+                this,
+                _root.Resources,
+                _settingsPanel,
+                _eggToast,
+                _eggOverlay,
+                delegate { CancelSettings(); },
+                delegate { HideEggMenu(false); });
         }
 
         private T Find<T>(string name) where T : class
@@ -554,7 +602,7 @@ namespace SeptemberCountdown
 
             _root.Background = UsesAcrylicGlass()
                 ? new SolidColorBrush(Color.FromArgb(1, 0, 0, 0))
-                : Brushes.Transparent;
+                : null;
 
             _topBar.Visibility = Visibility.Collapsed;
             _footer.Visibility = Visibility.Collapsed;
@@ -577,10 +625,11 @@ namespace SeptemberCountdown
             _mainCard.Margin = new Thickness(0);
             _mainCard.CornerRadius = new CornerRadius(0);
             _mainCard.BorderThickness = new Thickness(0);
-            _mainCard.BorderBrush = Brushes.Transparent;
-            _mainCard.Background = Brushes.Transparent;
+            _mainCard.BorderBrush = null;
+            _mainCard.Background = null;
             _mainCard.Effect = null;
-            _cardContent.Margin = new Thickness(24, 18, 24, 18);
+            _cardContent.Margin = glass ? new Thickness(24, 18, 24, 18) : new Thickness(8, 4, 8, 4);
+            _cardContent.Background = glass ? null : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
 
             _nameStack.HorizontalAlignment = HorizontalAlignment.Center;
             _nameStack.Margin = new Thickness(0);
@@ -1198,8 +1247,13 @@ namespace SeptemberCountdown
             double virtualWidth = SystemParameters.VirtualScreenWidth;
             double virtualHeight = SystemParameters.VirtualScreenHeight;
 
-            left = Math.Max(virtualLeft + 8, Math.Min(left, virtualLeft + virtualWidth - Width - 8));
-            top = Math.Max(virtualTop + 8, Math.Min(top, virtualTop + virtualHeight - Height - 8));
+            // 纯透明模式使用 SizeToContent，此时 Width/Height 可能还是 NaN，
+            // 用紧凑窗口的基准尺寸做边界约束，避免位置被算成 NaN 后回到默认位置。
+            double safeWidth = double.IsNaN(Width) || Width <= 0 ? 680 : Width;
+            double safeHeight = double.IsNaN(Height) || Height <= 0 ? 300 : Height;
+
+            left = Math.Max(virtualLeft + 8, Math.Min(left, virtualLeft + virtualWidth - safeWidth - 8));
+            top = Math.Max(virtualTop + 8, Math.Min(top, virtualTop + virtualHeight - safeHeight - 8));
             Left = left;
             Top = top;
         }
@@ -1210,6 +1264,10 @@ namespace SeptemberCountdown
             if (UsesAcrylicGlass())
             {
                 NativeMethods.ApplyWindowEffects(hwnd);
+            }
+            else
+            {
+                NativeMethods.ClearWindowBorder(hwnd);
             }
             NativeMethods.SetTopmost(hwnd, _settings.Topmost);
         }
@@ -1349,6 +1407,11 @@ namespace SeptemberCountdown
                     _starIdleTimer.Stop();
                 }
                 StopEggTimer();
+                if (_settingsWindow != null)
+                {
+                    _settingsWindow.ForceClose();
+                    _settingsWindow = null;
+                }
                 if (_starWindow != null)
                 {
                     try
@@ -1576,6 +1639,10 @@ namespace SeptemberCountdown
             {
                 NativeMethods.SetTopmost(hwnd, topmost);
             }
+            if (_settingsWindow != null)
+            {
+                _settingsWindow.Topmost = topmost;
+            }
         }
 
         private void OnPinChanged(object sender, RoutedEventArgs e)
@@ -1705,6 +1772,10 @@ namespace SeptemberCountdown
         {
             if (_settingsOpen)
             {
+                if (_settingsWindow != null)
+                {
+                    _settingsWindow.Activate();
+                }
                 return;
             }
             _settingsOpen = true;
@@ -1717,28 +1788,17 @@ namespace SeptemberCountdown
             _previewShimmer = _settings.Shimmer;
             _previewSandDigits = _settings.SandDigits;
             _previewSandPalette = _settings.SandPalette;
-            if (!_settingsExpanded)
-            {
-                ExpandForSettings();
-            }
+
             PopulateSettingsForm();
             UpdateThemeSelection(_previewTheme);
             UpdateEffectSelection(_previewDisplayMode);
             ApplyDigitEffects();
-            _settingsOverlay.Background = IsTransparentWindow()
-                ? new SolidColorBrush(Color.FromArgb(85, 3, 9, 18))
-                : new SolidColorBrush(Color.FromArgb(119, 3, 9, 18));
 
-            _settingsOverlay.Visibility = Visibility.Visible;
-            _settingsOverlay.Opacity = 0;
-            _settingsSlide.X = 430;
-
-            DoubleAnimation fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170));
-            _settingsOverlay.BeginAnimation(OpacityProperty, fade);
-
-            DoubleAnimation slide = new DoubleAnimation(430, 0, TimeSpan.FromMilliseconds(300));
-            slide.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
-            _settingsSlide.BeginAnimation(TranslateTransform.XProperty, slide);
+            if (_settingsWindow != null)
+            {
+                _settingsWindow.PlaceNearOwner(this);
+                _settingsWindow.FadeIn();
+            }
 
             Dispatcher.BeginInvoke(new Action(delegate
             {
@@ -1816,22 +1876,10 @@ namespace SeptemberCountdown
             _previewSandPalette = _settings.SandPalette;
             ApplyDigitEffects();
 
-            bool restoreCompact = _settingsExpanded && !_switchingMode;
-            DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(150));
-            fade.Completed += delegate
+            if (_settingsWindow != null)
             {
-                _settingsOverlay.Visibility = Visibility.Collapsed;
-                _settingsOverlay.BeginAnimation(OpacityProperty, null);
-                if (restoreCompact)
-                {
-                    RestoreCompactWindow();
-                }
-            };
-            _settingsOverlay.BeginAnimation(OpacityProperty, fade);
-
-            DoubleAnimation slide = new DoubleAnimation(0, 430, TimeSpan.FromMilliseconds(220));
-            slide.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn };
-            _settingsSlide.BeginAnimation(TranslateTransform.XProperty, slide);
+                _settingsWindow.FadeOut();
+            }
         }
 
         private void CancelSettings()
@@ -2715,22 +2763,28 @@ namespace SeptemberCountdown
                 _updateCheckButton.IsEnabled = true;
             }
 
+            ThemePalette palette = GetPalette(_settings.Theme);
+            Window owner = _settingsOpen && _settingsWindow != null && _settingsWindow.IsVisible
+                ? (Window)_settingsWindow
+                : this;
             Version current = UpdateService.CurrentVersion;
+
             if (info == null)
             {
                 SetUpdateStatus("检查更新失败", Color.FromRgb(255, 138, 155));
                 string feed = _settings.UpdateFeed;
                 string source = string.IsNullOrWhiteSpace(feed)
                     ? "默认会尝试 GitHub、jsDelivr、国内镜像和 Gitee。"
-                    : "更新源：" + feed;
-                string message = "无法连接更新服务器。\n\n" + (error ?? "") +
-                    "\n\n" + source +
-                    "\n\n国内网络访问 GitHub 可能不稳定，可以稍后重试，或在设置里填写可访问的更新源。" +
-                    "\n\n是否打开作者主页？";
-                if (MessageBox.Show(message, "检查更新", MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                    : "当前更新源：" + feed;
+                string notes = (error ?? "无法连接更新服务器。") + "\n\n" + source +
+                    "\n如果网络不稳定，可以稍后重试，或在设置里填写可访问的 version.json 地址。";
+                UpdateDialog dialog = new UpdateDialog(owner, palette.Accent1, palette.Accent2,
+                    "检查更新失败", "暂时无法连接更新服务器。", notes,
+                    "重试", "关闭", null, null, true);
+                dialog.ShowDialog();
+                if (dialog.RetryRequested)
                 {
-                    OpenExternalUrl("https://github.com/wyft2");
+                    CheckForUpdates();
                 }
                 return;
             }
@@ -2739,29 +2793,46 @@ namespace SeptemberCountdown
             if (latest == null)
             {
                 SetUpdateStatus("更新源版本号无效", Color.FromRgb(255, 138, 155));
-                MessageBox.Show("更新源返回的版本号无法识别。", "检查更新",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                string notes = "更新源返回的版本号无法识别，请检查自定义更新源中的 version.json。";
+                UpdateDialog dialog = new UpdateDialog(owner, palette.Accent1, palette.Accent2,
+                    "更新源异常", "版本号格式不正确。", notes,
+                    "重试", "关闭", null, null, true);
+                dialog.ShowDialog();
+                if (dialog.RetryRequested)
+                {
+                    CheckForUpdates();
+                }
                 return;
             }
 
             if (latest > current)
             {
                 SetUpdateStatus("发现新版本 v" + latest.ToString(3), GetAccentColor());
-                string notes = string.IsNullOrWhiteSpace(info.Notes) ? "" : "\n\n" + info.Notes;
-                string notice = string.IsNullOrWhiteSpace(info.Notice) ? "" : "\n\n" + info.Notice;
-                string target = !string.IsNullOrWhiteSpace(info.Url)
-                    ? info.Url
-                    : (!string.IsNullOrWhiteSpace(info.Page)
-                        ? info.Page
-                        : "https://github.com/wyft2/SeptemberCountdown/releases/latest");
-                string message = "发现新版本 v" + latest.ToString(3) +
-                    "（当前 v" + current.ToString(3) + "）" + notes + notice +
-                    "\n\n是否打开安装包下载页？下载后运行 Setup.exe 即可覆盖安装。";
-                if (MessageBox.Show(message, "检查更新", MessageBoxButton.YesNo,
-                        MessageBoxImage.Information) == MessageBoxResult.Yes)
+                string notes = string.IsNullOrWhiteSpace(info.Notes)
+                    ? "下载完成后会自动打开安装包，覆盖安装即可，设置和目标时间都会保留。"
+                    : info.Notes;
+                if (!string.IsNullOrWhiteSpace(info.Notice))
                 {
-                    OpenExternalUrl(target);
+                    notes += "\n\n" + info.Notice;
                 }
+                string target = info.Url;
+                bool directInstaller = IsInstallerUrl(target);
+                if (!directInstaller)
+                {
+                    notes = "更新源没有提供安装包直链，暂时无法在软件内下载。\n\n" + notes;
+                }
+                UpdateDialog dialog = new UpdateDialog(owner, palette.Accent1, palette.Accent2,
+                    "发现新版本 v" + latest.ToString(3),
+                    directInstaller
+                        ? "当前版本 v" + current.ToString(3) + "，下载完成后会自动打开安装包。"
+                        : "当前版本 v" + current.ToString(3) + "，更新源缺少安装包地址。",
+                    notes,
+                    directInstaller ? "确定更新" : "关闭",
+                    directInstaller ? "稍后" : null,
+                    directInstaller ? target : null,
+                    latest.ToString(3),
+                    false);
+                dialog.ShowDialog();
                 return;
             }
 
@@ -2769,20 +2840,37 @@ namespace SeptemberCountdown
             {
                 SetUpdateStatus("已是最新版本 v" + current.ToString(3) +
                     (info.FromLocal ? "（离线）" : ""), Color.FromRgb(74, 222, 128));
-                string extra = info.FromLocal
-                    ? info.Notice + "\n\n当前版本：v" + current.ToString(3) +
-                      "\n更新源：程序目录的 version.json" +
-                      "\n\n如果要在线检查，请在设置里填写可访问的 version.json 地址。"
-                    : "当前版本：v" + current.ToString(3) + "。";
-                MessageBox.Show(extra, "检查更新", MessageBoxButton.OK, MessageBoxImage.Information);
+                string notes = info.FromLocal
+                    ? "当前使用程序目录下的 version.json 作为离线回退。\n\n" +
+                      (string.IsNullOrWhiteSpace(info.Notice) ? "" : info.Notice + "\n\n") +
+                      "如需在线检查，请在设置里填写可访问的 version.json 地址。"
+                    : (string.IsNullOrWhiteSpace(info.Notice) ? "更新源已经是最新版本。" : info.Notice);
+                UpdateDialog dialog = new UpdateDialog(owner, palette.Accent1, palette.Accent2,
+                    "已是最新版本", "当前版本 v" + current.ToString(3) + "。", notes,
+                    "确定", null, null, null, false);
+                dialog.ShowDialog();
                 return;
             }
 
             SetUpdateStatus("当前版本 v" + current.ToString(3) + " 比更新源还新",
                 Color.FromRgb(74, 222, 128));
-            MessageBox.Show("当前版本 v" + current.ToString(3) +
-                " 比更新源里的 v" + latest.ToString(3) + " 还要新。",
-                "检查更新", MessageBoxButton.OK, MessageBoxImage.Information);
+            UpdateDialog newer = new UpdateDialog(owner, palette.Accent1, palette.Accent2,
+                "当前版本较新",
+                "当前版本 v" + current.ToString(3) + " 比更新源里的 v" + latest.ToString(3) + " 还要新。",
+                "不需要更新，继续使用当前版本即可。",
+                "确定", null, null, null, false);
+            newer.ShowDialog();
+        }
+
+        private static bool IsInstallerUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return false;
+            }
+            Uri uri;
+            return Uri.TryCreate(url, UriKind.Absolute, out uri) &&
+                uri.AbsolutePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
         }
 
         private void SetUpdateStatus(string text, Color color)
