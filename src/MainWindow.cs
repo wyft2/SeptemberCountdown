@@ -276,7 +276,17 @@ namespace SeptemberCountdown
             Stream iconStream = GetResourceStream("SeptemberCountdown.Assets.app.ico");
             if (iconStream != null)
             {
-                Icon = BitmapFrame.Create(iconStream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                BitmapDecoder decoder = BitmapDecoder.Create(iconStream,
+                    BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                BitmapFrame best = null;
+                foreach (BitmapFrame frame in decoder.Frames)
+                {
+                    if (best == null || frame.PixelWidth > best.PixelWidth)
+                    {
+                        best = frame;
+                    }
+                }
+                Icon = best ?? decoder.Frames[0];
             }
         }
 
