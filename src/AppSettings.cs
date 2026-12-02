@@ -52,7 +52,7 @@ namespace SeptemberCountdown
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 10;
+            Version = 11;
         }
 
         public static string SettingsDirectory
@@ -200,7 +200,7 @@ namespace SeptemberCountdown
                     loaded.UpdateFeed = "";
                 }
                 loaded.UpdateFeed = loaded.UpdateFeed.Trim();
-                loaded.Version = 10;
+                loaded.Version = 11;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
