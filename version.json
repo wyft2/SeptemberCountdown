@@ -2,5 +2,5 @@
   "version": "2.3.0",
   "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.3.0/SeptemberCountdown_v2.3.0_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
-  "notes": "九月倒计时 v2.3.0：新增独立设计的检查更新弹窗和软件内下载进度弹窗，下载完成后自动打开安装包；修复纯透明模式关闭前位置记忆。"
+  "notes": "九月倒计时 v2.3.0：独立更新弹窗与软件内下载进度；下载完成自动打开安装包；修复位置记忆；新星环图标与独立安装界面。"
 }
