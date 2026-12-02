@@ -1421,9 +1421,9 @@
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.0"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.3"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v2.0" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.3" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1439,7 +1439,7 @@
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.0.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.3.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
