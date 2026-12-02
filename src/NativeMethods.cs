@@ -100,6 +100,21 @@ namespace SeptemberCountdown
             }
         }
 
+        internal static void ClearWindowBorder(IntPtr hwnd)
+        {
+            try
+            {
+                int round = 1;
+                DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
+
+                int border = unchecked((int)0xFFFFFFFE);
+                DwmSetWindowAttribute(hwnd, 34, ref border, sizeof(int));
+            }
+            catch
+            {
+            }
+        }
+
         internal static void ApplyWindowEffects(IntPtr hwnd)
         {
             try
