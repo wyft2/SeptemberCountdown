@@ -48,6 +48,8 @@ $sources = @(
     (Join-Path $root 'StartupReveal.cs'),
     (Join-Path $root 'GalaxyRing.cs'),
     (Join-Path $root 'StarWindow.cs'),
+    (Join-Path $root 'SettingsWindow.cs'),
+    (Join-Path $root 'UpdateDialog.cs'),
     (Join-Path $root 'StartupRegistration.cs'),
     (Join-Path $root 'NativeMethods.cs'),
     (Join-Path $root 'AssemblyInfo.cs')
