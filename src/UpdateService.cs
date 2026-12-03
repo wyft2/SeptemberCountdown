@@ -35,8 +35,7 @@ namespace SeptemberCountdown
             "https://fastly.jsdelivr.net/gh/wyft2/SeptemberCountdown@main/version.json",
             "https://gh-proxy.com/https://raw.githubusercontent.com/wyft2/SeptemberCountdown/main/version.json",
             "https://gitee.com/wyft2/SeptemberCountdown/raw/main/version.json",
-            "https://wyft2.github.io/SeptemberCountdown/version.json",
-            "https://wyft2.github.io/Echo-Layer-Page-7/SeptemberCountdown/version.json"
+            "https://wyft2.github.io/SeptemberCountdown/version.json"
         };
 
         internal static Version CurrentVersion
@@ -246,7 +245,7 @@ namespace SeptemberCountdown
             }
 
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
-            request.UserAgent = "SeptemberCountdown/2.3";
+            request.UserAgent = "SeptemberCountdown/2.4";
             request.Accept = "application/json, text/plain, */*";
             request.Timeout = 4000;
             request.ReadWriteTimeout = 4000;
