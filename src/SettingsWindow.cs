@@ -37,8 +37,8 @@ namespace SeptemberCountdown
             _onEscapeEgg = onEscapeEgg;
 
             Title = "设置 - 九月倒计时";
-            Width = 456;
-            Height = 640;
+            Width = 720;
+            Height = 700;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             AllowsTransparency = true;
