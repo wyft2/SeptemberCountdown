@@ -34,18 +34,20 @@ $cscArgs = @(
     ('/out:' + $exe),
     ('/resource:' + (Join-Path $root 'Ui.xaml') + ',SeptemberCountdown.Ui.xaml'),
     ('/resource:' + (Join-Path $root 'Assets\noise.png') + ',SeptemberCountdown.Assets.noise.png'),
-    ('/resource:' + (Join-Path $root 'Assets\app.ico') + ',SeptemberCountdown.Assets.app.ico')
+    ('/resource:' + (Join-Path $root 'Assets\app.ico') + ',SeptemberCountdown.Assets.app.ico'),
+    ('/resource:' + (Join-Path $root 'Assets\PinyonScript-Regular.ttf') + ',SeptemberCountdown.Assets.PinyonScript-Regular.ttf')
 )
 foreach ($reference in $references) {
     $cscArgs += '/reference:' + $reference
 }
 $sources = @(
     (Join-Path $root 'Program.cs'),
+    (Join-Path $root 'FontInstaller.cs'),
     (Join-Path $root 'MainWindow.cs'),
     (Join-Path $root 'AppSettings.cs'),
     (Join-Path $root 'UpdateService.cs'),
     (Join-Path $root 'Starfield.cs'),
-    (Join-Path $root 'StartupReveal.cs'),
+    (Join-Path $root 'StartupLogo.cs'),
     (Join-Path $root 'GalaxyRing.cs'),
     (Join-Path $root 'StarWindow.cs'),
     (Join-Path $root 'SettingsWindow.cs'),
