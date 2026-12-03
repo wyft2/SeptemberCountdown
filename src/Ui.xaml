@@ -315,6 +315,38 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SettingsNavButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#A8B6CA"/>
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="12,0,12,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#12FFFFFF"/>
+                                <Setter Property="Foreground" Value="#E8EEF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style TargetType="ScrollBar">
             <Setter Property="Width" Value="7"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -950,10 +982,32 @@
                     </Button>
                 </Grid>
 
-                <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              PanningMode="VerticalOnly" Padding="27,4,12,7">
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="SettingsNav" Grid.Column="0" Margin="18,8,0,2">
+                        <TextBlock Text="设置分类" FontFamily="Microsoft YaHei UI" FontSize="9"
+                                   Foreground="#5F7088" Margin="12,0,0,8"/>
+                        <Button x:Name="NavTime" Tag="time" Style="{StaticResource SettingsNavButton}" Content="时间与目标"
+                                AutomationProperties.Name="时间与目标分类"/>
+                        <Button x:Name="NavDigital" Tag="digital" Style="{StaticResource SettingsNavButton}" Content="数字效果"
+                                Margin="0,2,0,0" AutomationProperties.Name="数字效果分类"/>
+                        <Button x:Name="NavColors" Tag="colors" Style="{StaticResource SettingsNavButton}" Content="配色"
+                                Margin="0,2,0,0" AutomationProperties.Name="配色分类"/>
+                        <Button x:Name="NavStar" Tag="star" Style="{StaticResource SettingsNavButton}" Content="星空模式"
+                                Margin="0,2,0,0" AutomationProperties.Name="星空模式分类"/>
+                        <Button x:Name="NavWindow" Tag="window" Style="{StaticResource SettingsNavButton}" Content="窗口行为"
+                                Margin="0,2,0,0" AutomationProperties.Name="窗口行为分类"/>
+                        <Button x:Name="NavAbout" Tag="about" Style="{StaticResource SettingsNavButton}" Content="关于"
+                                Margin="0,2,0,0" AutomationProperties.Name="关于分类"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="SettingsScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
+                                  Padding="10,4,18,7">
                     <StackPanel>
-                        <TextBlock Text="内容与时间" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="SectionTime" Text="内容与时间" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
                         <TextBlock Text="倒计时文本" FontFamily="Microsoft YaHei UI" FontSize="11"
                                    Foreground="#B0BDD0" Margin="0,13,0,6"/>
@@ -998,42 +1052,9 @@
 
                         <Border Height="1" Background="#14FFFFFF" Margin="0,14,0,14"/>
 
-                        <TextBlock Text="显示效果" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
-                                   Foreground="#9DAABE"/>
-                        <UniformGrid Columns="2" Margin="0,9,0,0">
-                            <Button x:Name="EffectGlass" Style="{StaticResource ThemeButton}" Tag="glass"
-                                    Margin="0,0,7,0" AutomationProperties.Name="液态玻璃效果">
-                                <StackPanel>
-                                    <Border Height="28" CornerRadius="8" Background="#22FFFFFF">
-                                        <TextBlock Text="53" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                                   FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="液态玻璃" FontFamily="Microsoft YaHei UI" FontSize="10"
-                                               HorizontalAlignment="Center" Margin="0,5,0,0" Foreground="#C9D4E4"/>
-                                </StackPanel>
-                            </Button>
 
-                            <Button x:Name="EffectClear" Style="{StaticResource ThemeButton}" Tag="clear"
-                                    AutomationProperties.Name="纯透明效果">
-                                <StackPanel>
-                                    <Border Height="28" CornerRadius="8" Background="#0CFFFFFF">
-                                        <TextBlock Text="53" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                                   FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="纯透明" FontFamily="Microsoft YaHei UI" FontSize="10"
-                                               HorizontalAlignment="Center" Margin="0,5,0,0" Foreground="#C9D4E4"/>
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
-                        <TextBlock Text="两种效果都只保留中间的倒计时，不再显示卡片边框；纯透明使用真正的无边框窗口，液态玻璃带系统亚克力模糊。双击倒计时或右键倒计时可打开设置。"
-                                   FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
-                                   Margin="0,7,0,0" TextWrapping="Wrap"/>
 
-                        <Border Height="1" Background="#14FFFFFF" Margin="0,14,0,14"/>
-
-                        <TextBlock Text="数字效果" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="SectionDigital" Text="数字效果" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
 
                         <Grid Height="57">
@@ -1176,7 +1197,7 @@
 
                         <Border Height="1" Background="#14FFFFFF" Margin="0,14,0,14"/>
 
-                        <TextBlock Text="窗口行为" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="SectionWindow" Text="窗口行为" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
 
                         <Grid Height="51">
@@ -1217,7 +1238,7 @@
 
                         <Border Height="1" Background="#14FFFFFF" Margin="0,11,0,14"/>
 
-                        <TextBlock Text="星空模式" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="SectionStar" Text="星空模式" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
 
                         <Grid Height="51">
@@ -1288,7 +1309,7 @@
 
                         <Border Height="1" Background="#14FFFFFF" Margin="0,11,0,14"/>
 
-                        <TextBlock Text="液态配色" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
+                        <TextBlock x:Name="SectionColors" Text="配色" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="#9DAABE"/>
                         <UniformGrid Columns="4" Margin="0,9,0,0">
                             <Button x:Name="ThemeAurora" Style="{StaticResource ThemeButton}" Tag="aurora" Margin="0,0,7,0"
@@ -1416,14 +1437,16 @@
                             </Button>
                         </UniformGrid>
 
+                        <TextBlock x:Name="SectionAbout" Text="关于" FontFamily="Microsoft YaHei UI"
+                                   FontSize="10.5" FontWeight="SemiBold" Foreground="#9DAABE"/>
                         <Border Background="#0DFFFFFF" BorderBrush="#16FFFFFF" BorderThickness="1" CornerRadius="11"
                                 Padding="11,8" Margin="0,12,0,2">
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.3"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.4"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v2.3" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.4" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1435,11 +1458,18 @@
                             </Grid>
                         </Border>
 
+                        <Button x:Name="RepoButton" Style="{StaticResource LinkButton}"
+                                HorizontalAlignment="Left" Margin="0,9,0,0" Padding="0"
+                                AutomationProperties.Name="软件仓库 Github">
+                            <TextBlock FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                       Foreground="#B8C4D5">软件仓库•<Run Foreground="#4EA1FF">Github</Run></TextBlock>
+                        </Button>
+
                         <Grid Margin="0,12,0,2">
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.3.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.4.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
@@ -1456,7 +1486,8 @@
                                    FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                    Margin="0,5,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </Grid>
 
                 <Grid Grid.Row="2" Margin="27,12,22,18">
                     <Button x:Name="ResetButton" Style="{StaticResource LinkButton}" Content="恢复默认"
@@ -1522,7 +1553,7 @@
                                    Foreground="{DynamicResource AccentColor}"/>
                         <TextBlock Text="已进入彩蛋模式" FontFamily="Microsoft YaHei UI" FontSize="20" FontWeight="SemiBold"
                                    Foreground="#F7F9FF" Margin="0,7,0,0"/>
-                        <TextBlock Text="既然发现了这里，就选一条路继续吧。" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                        <TextBlock Text="既然发现了这里，就留下一颗星星吧。" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                    Foreground="#9DABBF" Margin="0,6,0,0"/>
                     </StackPanel>
                     <Button x:Name="EggCloseButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
@@ -1531,26 +1562,16 @@
                     </Button>
                 </Grid>
                 <StackPanel Grid.Row="1" Margin="0,20,0,0">
-                    <Button x:Name="EggAuthorButton" Style="{StaticResource PrimaryButton}" Height="42" Margin="0,0,0,9"
-                            AutomationProperties.Name="作者主页">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
-                                       Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                            <TextBlock Text="作者主页" FontFamily="Microsoft YaHei UI" FontSize="12.5" FontWeight="SemiBold"
-                                       Foreground="#FFFFFF" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="EggChallengeButton" Style="{StaticResource GhostButton}" Height="42"
-                            AutomationProperties.Name="烧脑时刻">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE945;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
-                                       Foreground="#DFE7F8" VerticalAlignment="Center"/>
-                            <TextBlock Text="烧脑时刻" FontFamily="Microsoft YaHei UI" FontSize="12.5" FontWeight="SemiBold"
-                                       Foreground="#DFE7F8" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                    <TextBlock Text="✦" FontFamily="Segoe UI Symbol" FontSize="42"
+                               Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="彩蛋已收集" FontFamily="Microsoft YaHei UI" FontSize="14"
+                               FontWeight="SemiBold" Foreground="#F7F9FF" HorizontalAlignment="Center"
+                               Margin="0,8,0,0"/>
+                    <TextBlock Text="愿你的每一天，都有值得倒数的小事。" FontFamily="Microsoft YaHei UI"
+                               FontSize="10" Foreground="#9DABBF" HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
                     <TextBlock Text="点击空白处可关闭菜单" FontFamily="Microsoft YaHei UI" FontSize="9.5"
-                               Foreground="#7E8CA1" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                               Foreground="#7E8CA1" HorizontalAlignment="Center" Margin="0,16,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
