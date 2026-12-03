@@ -1,5 +1,5 @@
 ﻿#define AppName "九月倒计时"
-#define AppVersion "2.3.0"
+#define AppVersion "2.4.0"
 #define AppExeName "九月倒计时.exe"
 #define AppPublisher "九月"
 #define AppUrl "https://github.com/wyft2/SeptemberCountdown"
@@ -18,7 +18,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=E:\2\release
-OutputBaseFilename=SeptemberCountdown_v2.3.0_Setup
+OutputBaseFilename=SeptemberCountdown_v2.4.0_Setup
 SetupIconFile=E:\2\work_v21\src\Assets\app.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
@@ -30,11 +30,11 @@ CloseApplications=yes
 RestartApplications=no
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
-VersionInfoVersion=2.3.0.0
+VersionInfoVersion=2.4.0.0
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppName} 安装程序
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion=2.3.0
+VersionInfoProductVersion=2.4.0
 AllowNoIcons=yes
 
 [Languages]
@@ -48,12 +48,34 @@ Source: "E:\2\work_v21\src\dist\九月倒计时\{#AppExeName}"; DestDir: "{app}"
 Source: "E:\2\work_v21\src\README.txt"; DestDir: "{app}"; DestName: "使用说明.txt"; Flags: ignoreversion
 Source: "E:\2\work_v21\src\dist\九月倒计时\version.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\2\work_v21\src\Assets\app.ico"; DestDir: "{app}"; DestName: "应用图标.ico"; Flags: ignoreversion
+Source: "E:\2\work_v21\src\Assets\PinyonScript-Regular.ttf"; DestDir: "{localappdata}\Microsoft\Windows\Fonts"; DestName: "PinyonScript-Regular.ttf"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
 Name: "{group}\使用说明"; Filename: "{app}\使用说明.txt"
 Name: "{group}\卸载 {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\Fonts"; ValueType: string; ValueName: "Pinyon Script (TrueType)"; ValueData: "{localappdata}\Microsoft\Windows\Fonts\PinyonScript-Regular.ttf"; Flags: uninsdeletevalue
+
+[Code]
+const
+  WM_FONTCHANGE = $001D;
+
+function AddFontResourceEx(lpFilename: String; fl: Cardinal; pdv: Cardinal): Integer;
+  external 'AddFontResourceExW@gdi32.dll stdcall';
+function PostMessage(hWnd: Longint; msg: Longint; wParam: Longint; lParam: Longint): Boolean;
+  external 'PostMessageW@user32.dll stdcall';
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    AddFontResourceEx(ExpandConstant('{localappdata}\Microsoft\Windows\Fonts\PinyonScript-Regular.ttf'), 0, 0);
+    PostMessage(HWND_BROADCAST, WM_FONTCHANGE, 0, 0);
+  end;
+end;
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "启动 {#AppName}"; Flags: nowait postinstall skipifsilent
