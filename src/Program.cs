@@ -60,6 +60,14 @@ namespace SeptemberCountdown
 
                     try
                     {
+                        FontInstaller.EnsureInstalled();
+                    }
+                    catch
+                    {
+                    }
+
+                    try
+                    {
                         System.Windows.Forms.Application.EnableVisualStyles();
                     }
                     catch
