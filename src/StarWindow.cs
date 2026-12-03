@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -38,11 +39,20 @@ namespace SeptemberCountdown
         private GalaxyRing _galaxyRing;
         private ScaleTransform _galaxyScale = new ScaleTransform(0.9, 0.9);
         private FrameworkElement _clockPanel;
-        private TextBlock _clockMain;
-        private TextBlock _clockSeconds;
         private TextBlock _clockDate;
+        private readonly List<ClockGlyph> _clockGlyphs = new List<ClockGlyph>();
         private DispatcherTimer _timer;
+        private DispatcherTimer _clockWriteTimer;
+        private bool _clockWritten;
         private bool _closed;
+
+        private sealed class ClockGlyph
+        {
+            public TextBlock Block;
+            public RectangleGeometry Clip;
+            public double FullWidth;
+            public double Height;
+        }
 
         internal StarWindow(AppSettings settings, Window owner, Point ownerCenterScreen,
             Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3, Color nebula4,
@@ -236,15 +246,15 @@ namespace SeptemberCountdown
             timeRow.HorizontalAlignment = HorizontalAlignment.Right;
             timeRow.Margin = new Thickness(0, 2, 0, 0);
 
-            _clockMain = CreateClockText("00:00", 52, FontWeights.Light,
-                Color.FromRgb(245, 248, 255));
-            timeRow.Children.Add(_clockMain);
-
-            _clockSeconds = CreateClockText("00", 28, FontWeights.Light,
-                Lighten(_accent2, 0.22));
-            _clockSeconds.Margin = new Thickness(7, 0, 0, 9);
-            _clockSeconds.VerticalAlignment = VerticalAlignment.Bottom;
-            timeRow.Children.Add(_clockSeconds);
+            string mainPlaceholder = "00:00";
+            for (int i = 0; i < mainPlaceholder.Length; i++)
+            {
+                AddClockGlyph(timeRow, mainPlaceholder[i], 58, Color.FromRgb(245, 248, 255), false);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                AddClockGlyph(timeRow, '0', 32, Lighten(_accent2, 0.22), true);
+            }
             clock.Children.Add(timeRow);
 
             _clockDate = CreateClockText("0000.00.00", 11, FontWeights.Normal,
@@ -254,6 +264,68 @@ namespace SeptemberCountdown
             clock.Children.Add(_clockDate);
 
             return clock;
+        }
+
+        private void AddClockGlyph(StackPanel row, char c, double size, Color color, bool seconds)
+        {
+            TextBlock block = CreateClockText(c.ToString(), size, FontWeights.Normal, color);
+            block.FontFamily = new FontFamily(new Uri("pack://application:,,,/"),
+                "./Assets/PinyonScript-Regular.ttf#Pinyon Script");
+            if (seconds)
+            {
+                block.Margin = new Thickness(_clockGlyphs.Count >= 5 && _clockGlyphs.Count == 5
+                    ? 8 : 1, 0, 0, 8);
+                block.VerticalAlignment = VerticalAlignment.Bottom;
+            }
+            RectangleGeometry clip = new RectangleGeometry(new Rect(0, 0, 0, size * 1.7));
+            block.Clip = clip;
+            block.Opacity = 0;
+            _clockGlyphs.Add(new ClockGlyph
+            {
+                Block = block,
+                Clip = clip,
+                Height = size * 1.7
+            });
+            row.Children.Add(block);
+        }
+
+        private void AnimateClockWriting()
+        {
+            if (_clockWritten || _clockGlyphs.Count == 0)
+            {
+                return;
+            }
+            _clockWritten = true;
+            UpdateLayout();
+            for (int i = 0; i < _clockGlyphs.Count; i++)
+            {
+                ClockGlyph glyph = _clockGlyphs[i];
+                glyph.FullWidth = glyph.Block.ActualWidth > 1
+                    ? glyph.Block.ActualWidth
+                    : glyph.Block.FontSize * 0.52;
+                glyph.Height = glyph.Block.ActualHeight + glyph.Block.FontSize * 0.3;
+                glyph.Clip.Rect = new Rect(0, 0, 0, glyph.Height);
+                glyph.Block.Opacity = 0;
+            }
+
+            for (int i = 0; i < _clockGlyphs.Count; i++)
+            {
+                ClockGlyph glyph = _clockGlyphs[i];
+                TimeSpan begin = TimeSpan.FromMilliseconds(740 + i * 72);
+                RectAnimation reveal = new RectAnimation(
+                    new Rect(0, 0, 0, glyph.Height),
+                    new Rect(0, 0, glyph.FullWidth, glyph.Height),
+                    TimeSpan.FromMilliseconds(210));
+                reveal.BeginTime = begin;
+                reveal.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+                reveal.FillBehavior = FillBehavior.HoldEnd;
+                glyph.Clip.BeginAnimation(RectangleGeometry.RectProperty, reveal);
+
+                DoubleAnimation appear = new DoubleAnimation(0, 1,
+                    TimeSpan.FromMilliseconds(120));
+                appear.BeginTime = begin;
+                glyph.Block.BeginAnimation(OpacityProperty, appear);
+            }
         }
 
         private static TextBlock CreateClockText(string text, double size, FontWeight weight,
@@ -355,6 +427,14 @@ namespace SeptemberCountdown
             clockFade.BeginTime = TimeSpan.FromMilliseconds(650);
             clockFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
             _clockPanel.BeginAnimation(OpacityProperty, clockFade);
+            _clockWriteTimer = new DispatcherTimer(DispatcherPriority.Background);
+            _clockWriteTimer.Interval = TimeSpan.FromMilliseconds(620);
+            _clockWriteTimer.Tick += delegate
+            {
+                _clockWriteTimer.Stop();
+                AnimateClockWriting();
+            };
+            _clockWriteTimer.Start();
 
             DoubleAnimation contentFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700));
             contentFade.BeginTime = TimeSpan.FromMilliseconds(80);
@@ -412,8 +492,16 @@ namespace SeptemberCountdown
         private void UpdateSystemClock()
         {
             DateTime now = DateTime.Now;
-            _clockMain.Text = now.ToString("HH:mm", CultureInfo.InvariantCulture);
-            _clockSeconds.Text = now.ToString("ss", CultureInfo.InvariantCulture);
+            string main = now.ToString("HH:mm", CultureInfo.InvariantCulture);
+            string seconds = now.ToString("ss", CultureInfo.InvariantCulture);
+            string text = main + seconds;
+            for (int i = 0; i < _clockGlyphs.Count && i < text.Length; i++)
+            {
+                if (_clockGlyphs[i].Block.Text != text[i].ToString())
+                {
+                    _clockGlyphs[i].Block.Text = text[i].ToString();
+                }
+            }
             _clockDate.Text = now.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture) +
                 " · " + WeekdayName(now.DayOfWeek);
         }
