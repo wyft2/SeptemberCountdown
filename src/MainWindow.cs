@@ -31,6 +31,7 @@ namespace SeptemberCountdown
         private bool _noAcrylic;
         private bool _closing;
         private bool _switchingMode;
+        private bool _positionRestored;
         private bool _settingsExpanded;
         private bool _shownTrayTip;
         private bool _previewShimmer;
@@ -39,15 +40,14 @@ namespace SeptemberCountdown
         private string _previewSandPalette;
         private bool _forceRandomNebula;
         private static bool _startupPlayed;
-        private StartupReveal _startupReveal;
+        private StartupLogo _startupLogo;
+        private ImageSource _appIconSource;
         private bool _syncingDigitToggles;
         private bool _eggMenuOpen;
         private bool _checkingUpdate;
         private int _versionClickCount;
         private DateTime _lastVersionClick;
-        private string _displayMode;
         private string _previewTheme;
-        private string _previewDisplayMode;
         private string _lastSecondText;
         private DateTime _lastTarget;
         private double _compactLeft;
@@ -125,9 +125,14 @@ namespace SeptemberCountdown
         private Button _presetTomorrowButton;
         private Button _presetNewYearButton;
         private Button _versionButton;
+        private Button _navTime;
+        private Button _navDigital;
+        private Button _navColors;
+        private Button _navStar;
+        private Button _navWindow;
+        private Button _navAbout;
+        private Button _repoButton;
         private Button _eggCloseButton;
-        private Button _eggAuthorButton;
-        private Button _eggChallengeButton;
         private Button _updateCheckButton;
         private TextBlock _updateStatusText;
         private TextBox _updateFeedBox;
@@ -142,8 +147,6 @@ namespace SeptemberCountdown
         private Button _themeEmber;
         private Button _themeForest;
         private Button _themeNebula;
-        private Button _effectGlass;
-        private Button _effectClear;
 
         private Grid _settingsOverlay;
         private Border _settingsPanel;
@@ -221,9 +224,7 @@ namespace SeptemberCountdown
             _noAcrylic = noAcrylic;
             _settings = AppSettings.Load();
             StartupRegistration.SetEnabled(_settings.AutoStart);
-            _displayMode = _settings.DisplayMode;
             _previewTheme = _settings.Theme;
-            _previewDisplayMode = _displayMode;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
             _previewSandDigits = _settings.SandDigits;
@@ -286,39 +287,25 @@ namespace SeptemberCountdown
                         best = frame;
                     }
                 }
-                Icon = best ?? decoder.Frames[0];
+                _appIconSource = best ?? decoder.Frames[0];
+                Icon = _appIconSource;
             }
         }
 
         private void ConfigureWindow()
         {
-            bool transparent = IsTransparentWindow();
-            bool glass = IsGlassMode();
             Title = "九月倒计时";
-            if (glass)
-            {
-                SizeToContent = SizeToContent.Manual;
-                Width = 680;
-                Height = 300;
-            }
-            else
-            {
-                SizeToContent = SizeToContent.WidthAndHeight;
-                MinWidth = 0;
-                MinHeight = 0;
-            }
+            SizeToContent = SizeToContent.WidthAndHeight;
+            MinWidth = 0;
+            MinHeight = 0;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
-            AllowsTransparency = transparent;
-            Background = transparent
-                ? Brushes.Transparent
-                : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+            AllowsTransparency = true;
+            Background = Brushes.Transparent;
             ShowInTaskbar = true;
             WindowStartupLocation = WindowStartupLocation.Manual;
             Content = _root;
             Topmost = _settings.Topmost;
-
-            RestorePosition();
 
             SourceInitialized += OnSourceInitialized;
             Loaded += OnWindowLoaded;
@@ -410,9 +397,14 @@ namespace SeptemberCountdown
             _presetTomorrowButton = Find<Button>("PresetTomorrowButton");
             _presetNewYearButton = Find<Button>("PresetNewYearButton");
             _versionButton = Find<Button>("VersionButton");
+            _repoButton = Find<Button>("RepoButton");
+            _navTime = Find<Button>("NavTime");
+            _navDigital = Find<Button>("NavDigital");
+            _navColors = Find<Button>("NavColors");
+            _navStar = Find<Button>("NavStar");
+            _navWindow = Find<Button>("NavWindow");
+            _navAbout = Find<Button>("NavAbout");
             _eggCloseButton = Find<Button>("EggCloseButton");
-            _eggAuthorButton = Find<Button>("EggAuthorButton");
-            _eggChallengeButton = Find<Button>("EggChallengeButton");
             _updateCheckButton = Find<Button>("UpdateCheckButton");
             _updateStatusText = Find<TextBlock>("UpdateStatusText");
             _updateFeedBox = Find<TextBox>("UpdateFeedBox");
@@ -424,8 +416,6 @@ namespace SeptemberCountdown
             _themeEmber = Find<Button>("ThemeEmber");
             _themeForest = Find<Button>("ThemeForest");
             _themeNebula = Find<Button>("ThemeNebula");
-            _effectGlass = Find<Button>("EffectGlass");
-            _effectClear = Find<Button>("EffectClear");
 
             _settingsOverlay = Find<Grid>("SettingsOverlay");
             _settingsPanel = Find<Border>("SettingsPanel");
@@ -503,8 +493,6 @@ namespace SeptemberCountdown
             _themeForest.Click += OnThemeClick;
             _themeNebula.Click += OnThemeClick;
 
-            _effectGlass.Click += OnEffectClick;
-            _effectClear.Click += OnEffectClick;
 
             _shimmerToggle.Checked += OnDigitEffectToggleChanged;
             _shimmerToggle.Unchecked += OnDigitEffectToggleChanged;
@@ -532,10 +520,15 @@ namespace SeptemberCountdown
             _starPreviewButton.Click += OnStarPreviewClick;
 
             _versionButton.Click += OnVersionButtonClick;
+            if (_repoButton != null) _repoButton.Click += delegate { OpenExternalUrl("https://github.com/wyft2"); };
+            if (_navTime != null) _navTime.Click += OnNavClick;
+            if (_navDigital != null) _navDigital.Click += OnNavClick;
+            if (_navColors != null) _navColors.Click += OnNavClick;
+            if (_navStar != null) _navStar.Click += OnNavClick;
+            if (_navWindow != null) _navWindow.Click += OnNavClick;
+            if (_navAbout != null) _navAbout.Click += OnNavClick;
             _updateCheckButton.Click += OnUpdateCheckClick;
             _eggCloseButton.Click += OnEggCloseButtonClick;
-            _eggAuthorButton.Click += OnEggAuthorButtonClick;
-            _eggChallengeButton.Click += OnEggChallengeButtonClick;
             _eggOverlay.MouseLeftButtonDown += OnEggOverlayMouseDown;
 
             _nameBox.TextChanged += OnDraftTextChanged;
@@ -591,28 +584,9 @@ namespace SeptemberCountdown
             return _root.FindName(name) as T;
         }
 
-        private bool IsGlassMode()
-        {
-            return _displayMode == "glass";
-        }
-
-        private bool IsTransparentWindow()
-        {
-            return _displayMode != "glass" || _noAcrylic;
-        }
-
-        private bool UsesAcrylicGlass()
-        {
-            return _displayMode == "glass" && !_noAcrylic;
-        }
-
         private void ApplyDisplayModeLayout()
         {
-            bool glass = IsGlassMode();
-
-            _root.Background = UsesAcrylicGlass()
-                ? new SolidColorBrush(Color.FromArgb(1, 0, 0, 0))
-                : null;
+            _root.Background = Brushes.Transparent;
 
             _topBar.Visibility = Visibility.Collapsed;
             _footer.Visibility = Visibility.Collapsed;
@@ -622,9 +596,9 @@ namespace SeptemberCountdown
             _progressArea.Visibility = Visibility.Collapsed;
             _topRightInfo.Visibility = Visibility.Collapsed;
             _countdownBadge.Visibility = Visibility.Collapsed;
-            _blobCanvas.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
-            _minimalGlow.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
-            _minimalGlow.Opacity = glass ? 0.7 : 1.0;
+            _blobCanvas.Visibility = Visibility.Collapsed;
+            _minimalGlow.Visibility = Visibility.Collapsed;
+            _minimalGlow.Opacity = 0;
 
             _cardVioletGlow.Visibility = Visibility.Collapsed;
             _cardCyanGlow.Visibility = Visibility.Collapsed;
@@ -638,8 +612,8 @@ namespace SeptemberCountdown
             _mainCard.BorderBrush = null;
             _mainCard.Background = null;
             _mainCard.Effect = null;
-            _cardContent.Margin = glass ? new Thickness(24, 18, 24, 18) : new Thickness(8, 4, 8, 4);
-            _cardContent.Background = glass ? null : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+            _cardContent.Margin = new Thickness(8, 4, 8, 4);
+            _cardContent.Background = null;
 
             _nameStack.HorizontalAlignment = HorizontalAlignment.Center;
             _nameStack.Margin = new Thickness(0);
@@ -1238,6 +1212,13 @@ namespace SeptemberCountdown
 
         private void RestorePosition()
         {
+            double safeWidth = double.IsNaN(Width) || Width <= 0
+                ? (ActualWidth > 1 ? ActualWidth : 680)
+                : Width;
+            double safeHeight = double.IsNaN(Height) || Height <= 0
+                ? (ActualHeight > 1 ? ActualHeight : 300)
+                : Height;
+
             double left;
             double top;
             if (_settings.HasPosition)
@@ -1248,19 +1229,14 @@ namespace SeptemberCountdown
             else
             {
                 Rect work = SystemParameters.WorkArea;
-                left = work.Left + (work.Width - Width) / 2.0;
-                top = work.Top + (work.Height - Height) / 2.0 - 18;
+                left = work.Left + (work.Width - safeWidth) / 2.0;
+                top = work.Top + (work.Height - safeHeight) / 2.0 - 18;
             }
 
             double virtualLeft = SystemParameters.VirtualScreenLeft;
             double virtualTop = SystemParameters.VirtualScreenTop;
             double virtualWidth = SystemParameters.VirtualScreenWidth;
             double virtualHeight = SystemParameters.VirtualScreenHeight;
-
-            // 纯透明模式使用 SizeToContent，此时 Width/Height 可能还是 NaN，
-            // 用紧凑窗口的基准尺寸做边界约束，避免位置被算成 NaN 后回到默认位置。
-            double safeWidth = double.IsNaN(Width) || Width <= 0 ? 680 : Width;
-            double safeHeight = double.IsNaN(Height) || Height <= 0 ? 300 : Height;
 
             left = Math.Max(virtualLeft + 8, Math.Min(left, virtualLeft + virtualWidth - safeWidth - 8));
             top = Math.Max(virtualTop + 8, Math.Min(top, virtualTop + virtualHeight - safeHeight - 8));
@@ -1271,19 +1247,17 @@ namespace SeptemberCountdown
         private void OnSourceInitialized(object sender, EventArgs e)
         {
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            if (UsesAcrylicGlass())
-            {
-                NativeMethods.ApplyWindowEffects(hwnd);
-            }
-            else
-            {
-                NativeMethods.ClearWindowBorder(hwnd);
-            }
+            NativeMethods.ClearWindowBorder(hwnd);
             NativeMethods.SetTopmost(hwnd, _settings.Topmost);
         }
 
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
+            // SizeToContent 在构造函数里还拿不到实际尺寸，等 Loaded 后再恢复位置。
+            UpdateLayout();
+            RestorePosition();
+            _positionRestored = true;
+
             _root.Opacity = 0;
             DoubleAnimation fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420));
             fade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -1298,7 +1272,7 @@ namespace SeptemberCountdown
             if (!_startupPlayed && !_openSettingsOnLoad && !_switchingMode)
             {
                 _startupPlayed = true;
-                StartStartupReveal();
+                StartStartupLogo();
             }
             else
             {
@@ -1327,7 +1301,7 @@ namespace SeptemberCountdown
             }
         }
 
-        private void StartStartupReveal()
+        private void StartStartupLogo()
         {
             try
             {
@@ -1336,29 +1310,29 @@ namespace SeptemberCountdown
                     _cardContent.Opacity = 0;
                 }
                 ThemePalette palette = GetPalette(_settings.Theme);
-                StartupReveal reveal = new StartupReveal(palette.Accent1, palette.Accent2);
-                _startupReveal = reveal;
+                StartupLogo logo = new StartupLogo(_appIconSource, palette.Accent1, palette.Accent2);
+                _startupLogo = logo;
                 if (_settingsOverlay != null && _root.Children.Contains(_settingsOverlay))
                 {
                     int index = _root.Children.IndexOf(_settingsOverlay);
-                    _root.Children.Insert(index, reveal);
+                    _root.Children.Insert(index, logo);
                 }
                 else
                 {
-                    _root.Children.Add(reveal);
+                    _root.Children.Add(logo);
                 }
-                reveal.Completed += delegate
+                logo.Completed += delegate
                 {
-                    DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260));
+                    DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(280));
                     fade.Completed += delegate
                     {
-                        _root.Children.Remove(reveal);
-                        if (_startupReveal == reveal)
+                        _root.Children.Remove(logo);
+                        if (_startupLogo == logo)
                         {
-                            _startupReveal = null;
+                            _startupLogo = null;
                         }
                     };
-                    reveal.BeginAnimation(OpacityProperty, fade);
+                    logo.BeginAnimation(OpacityProperty, fade);
 
                     if (_cardContent != null)
                     {
@@ -1376,10 +1350,10 @@ namespace SeptemberCountdown
                         _cardContent.BeginAnimation(OpacityProperty, bright);
                     }
                 };
-                reveal.Loaded += delegate { reveal.Start(); };
-                if (reveal.IsLoaded)
+                logo.Loaded += delegate { logo.Start(); };
+                if (logo.IsLoaded)
                 {
-                    reveal.Start();
+                    logo.Start();
                 }
             }
             catch
@@ -1393,7 +1367,7 @@ namespace SeptemberCountdown
 
         private void OnWindowLocationChanged(object sender, EventArgs e)
         {
-            if (_switchingMode || _settingsExpanded || !IsLoaded)
+            if (_switchingMode || _settingsExpanded || !IsLoaded || !_positionRestored)
             {
                 return;
             }
@@ -1794,14 +1768,12 @@ namespace SeptemberCountdown
                 _countdownPopup.IsOpen = false;
             }
             _previewTheme = _settings.Theme;
-            _previewDisplayMode = _displayMode;
             _previewShimmer = _settings.Shimmer;
             _previewSandDigits = _settings.SandDigits;
             _previewSandPalette = _settings.SandPalette;
 
             PopulateSettingsForm();
             UpdateThemeSelection(_previewTheme);
-            UpdateEffectSelection(_previewDisplayMode);
             ApplyDigitEffects();
 
             if (_settingsWindow != null)
@@ -1846,8 +1818,6 @@ namespace SeptemberCountdown
             UpdateShimmerGradientVisibility();
             UpdateSandPaletteVisibility();
             UpdateSandPaletteSelection(_previewSandPalette);
-            _previewDisplayMode = _displayMode;
-            UpdateEffectSelection(_previewDisplayMode);
             _updateFeedBox.Text = _settings.UpdateFeed;
             if (!_checkingUpdate)
             {
@@ -1860,6 +1830,7 @@ namespace SeptemberCountdown
             {
                 _settingsScroll.ScrollToTop();
             }
+            UpdateNavSelection(_navTime);
         }
 
         private void CloseSettings(bool keepTheme)
@@ -1994,13 +1965,6 @@ namespace SeptemberCountdown
             _settings.StarIdleMinutes = starIdleMinutes;
             _settings.RandomNebula = _nebulaToggle == null || _nebulaToggle.IsChecked == true;
             _settings.Theme = _previewTheme;
-            string newDisplayMode = _previewDisplayMode;
-            if (newDisplayMode != "glass" && newDisplayMode != "clear")
-            {
-                newDisplayMode = "glass";
-            }
-            _settings.DisplayMode = newDisplayMode;
-
             if (!_settings.Save())
             {
                 _settings.AutoStart = oldAutoStart;
@@ -2016,57 +1980,9 @@ namespace SeptemberCountdown
             _previewSandDigits = _settings.SandDigits;
             _previewSandPalette = _settings.SandPalette;
 
-            if (newDisplayMode != _displayMode)
-            {
-                SwitchDisplayMode(newDisplayMode);
-                return;
-            }
-
             ApplyTheme(_settings.Theme, true);
             ApplyModelToWindow();
             CloseSettings(true);
-        }
-
-        private void SwitchDisplayMode(string mode)
-        {
-            double keepLeft = _settingsExpanded ? _compactLeft : Left;
-            double keepTop = _settingsExpanded ? _compactTop : Top;
-
-            _settings.DisplayMode = mode;
-            _settings.HasPosition = true;
-            _settings.Left = keepLeft;
-            _settings.Top = keepTop;
-            _settings.Save();
-
-            _switchingMode = true;
-            MainWindow next = null;
-            try
-            {
-                next = new MainWindow(false, _noAcrylic);
-                Application.Current.MainWindow = next;
-                next.Show();
-                Close();
-            }
-            catch (Exception ex)
-            {
-                _switchingMode = false;
-                Application.Current.MainWindow = this;
-                _settings.DisplayMode = _displayMode;
-                _settings.Left = keepLeft;
-                _settings.Top = keepTop;
-                _settings.Save();
-                if (next != null)
-                {
-                    try
-                    {
-                        next.Close();
-                    }
-                    catch
-                    {
-                    }
-                }
-                ShowValidation("切换显示效果失败：" + ex.Message);
-            }
         }
 
         private bool TryBuildTarget(string dateText, string timeText, out DateTime target)
@@ -2191,7 +2107,6 @@ namespace SeptemberCountdown
             _sandToggle.IsChecked = defaults.SandDigits;
             _syncingDigitToggles = false;
             _previewTheme = defaults.Theme;
-            _previewDisplayMode = defaults.DisplayMode;
             _previewShimmer = defaults.Shimmer;
             _previewShimmerGradient = defaults.ShimmerGradient;
             _previewSandDigits = defaults.SandDigits;
@@ -2204,7 +2119,6 @@ namespace SeptemberCountdown
             _updateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(138, 153, 175));
             ApplyTheme(_previewTheme, true);
             UpdateThemeSelection(_previewTheme);
-            UpdateEffectSelection(_previewDisplayMode);
             ApplyDigitEffects();
             _validationText.Foreground = new SolidColorBrush(Color.FromRgb(140, 153, 175));
             _validationText.Text = "已恢复默认值，点击保存后生效。";
@@ -2271,53 +2185,6 @@ namespace SeptemberCountdown
             }
         }
 
-        private void OnEffectClick(object sender, RoutedEventArgs e)
-        {
-            Button button = sender as Button;
-            if (button == null || button.Tag == null)
-            {
-                return;
-            }
-            _previewDisplayMode = button.Tag.ToString();
-            UpdateEffectSelection(_previewDisplayMode);
-            _validationText.Text = "";
-        }
-
-        private void UpdateEffectSelection(string mode)
-        {
-            Button[] buttons = new Button[] { _effectGlass, _effectClear };
-            Color normalBorder = Color.FromArgb(24, 255, 255, 255);
-            Color normalBackground = Color.FromArgb(11, 255, 255, 255);
-            Brush accent = _root.Resources.Contains("AccentBrush")
-                ? (Brush)_root.Resources["AccentBrush"]
-                : Brushes.White;
-            Color accentText = ((SolidColorBrush)_root.Resources["AccentColor"]).Color;
-
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                Button b = buttons[i];
-                if (b == null)
-                {
-                    continue;
-                }
-                bool selected = b.Tag != null && b.Tag.ToString() == mode;
-                b.BorderThickness = new Thickness(selected ? 1.5 : 1);
-                b.BorderBrush = selected ? accent : new SolidColorBrush(normalBorder);
-                b.Background = selected
-                    ? new SolidColorBrush(Color.FromArgb(30, 255, 255, 255))
-                    : new SolidColorBrush(normalBackground);
-                StackPanel panel = b.Content as StackPanel;
-                if (panel != null && panel.Children.Count > 1)
-                {
-                    TextBlock label = panel.Children[1] as TextBlock;
-                    if (label != null)
-                    {
-                        label.Foreground = new SolidColorBrush(selected ? accentText : Color.FromRgb(185, 197, 216));
-                    }
-                }
-            }
-        }
-
         private void ApplyTheme(string theme, bool animate)
         {
             if (theme != "ocean" && theme != "sunset" && theme != "mint" &&
@@ -2347,10 +2214,6 @@ namespace SeptemberCountdown
             if (_settingsOpen || _settings != null)
             {
                 UpdateThemeSelection(_previewTheme);
-                if (_effectGlass != null)
-                {
-                    UpdateEffectSelection(_previewDisplayMode);
-                }
             }
             ApplyDigitEffects();
         }
@@ -2907,6 +2770,68 @@ namespace SeptemberCountdown
                    value.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         }
 
+        private void OnNavClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null || button.Tag == null)
+            {
+                return;
+            }
+            FrameworkElement target = null;
+            string key = button.Tag.ToString();
+            if (key == "time") target = _root.FindName("SectionTime") as FrameworkElement;
+            else if (key == "digital") target = _root.FindName("SectionDigital") as FrameworkElement;
+            else if (key == "colors") target = _root.FindName("SectionColors") as FrameworkElement;
+            else if (key == "star") target = _root.FindName("SectionStar") as FrameworkElement;
+            else if (key == "window") target = _root.FindName("SectionWindow") as FrameworkElement;
+            else if (key == "about") target = _root.FindName("SectionAbout") as FrameworkElement;
+            if (key == "about")
+            {
+                if (_settingsScroll != null)
+                {
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        _settingsScroll.ScrollToEnd();
+                    }), DispatcherPriority.Background);
+                }
+            }
+            else if (target != null)
+            {
+                target.BringIntoView(new Rect(0, 0, Math.Max(1, target.ActualWidth),
+                    Math.Max(1, target.ActualHeight)));
+            }
+            UpdateNavSelection(button);
+        }
+
+        private void UpdateNavSelection(Button active)
+        {
+            Button[] buttons = new Button[]
+            {
+                _navTime, _navDigital, _navColors, _navStar, _navWindow, _navAbout
+            };
+            Brush accent = _root.Resources.Contains("AccentBrush")
+                ? (Brush)_root.Resources["AccentBrush"]
+                : Brushes.White;
+            Color accentText = _root.Resources.Contains("AccentColor")
+                ? ((SolidColorBrush)_root.Resources["AccentColor"]).Color
+                : Color.FromRgb(167, 139, 250);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button button = buttons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+                bool selected = button == active;
+                button.Background = selected
+                    ? new SolidColorBrush(Color.FromArgb(26, accentText.R, accentText.G, accentText.B))
+                    : Brushes.Transparent;
+                button.Foreground = selected
+                    ? new SolidColorBrush(accentText)
+                    : new SolidColorBrush(Color.FromRgb(168, 182, 202));
+            }
+        }
+
         private void OnVersionButtonClick(object sender, RoutedEventArgs e)
         {
             DateTime now = DateTime.Now;
@@ -3045,16 +2970,6 @@ namespace SeptemberCountdown
                 HideEggMenu();
                 e.Handled = true;
             }
-        }
-
-        private void OnEggAuthorButtonClick(object sender, RoutedEventArgs e)
-        {
-            OpenExternalUrl("https://github.com/wyft2");
-        }
-
-        private void OnEggChallengeButtonClick(object sender, RoutedEventArgs e)
-        {
-            OpenExternalUrl("https://wyft2.github.io/Echo-Layer-Page-7/");
         }
 
         private void OpenExternalUrl(string url)
