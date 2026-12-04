@@ -38,6 +38,7 @@ namespace SeptemberCountdown
         private bool _previewShimmerGradient;
         private bool _previewSandDigits;
         private string _previewSandPalette;
+        private bool _previewStardust;
         private bool _forceRandomNebula;
         private static bool _startupPlayed;
         private StartupLogo _startupLogo;
@@ -112,6 +113,7 @@ namespace SeptemberCountdown
         private ToggleButton _shimmerToggle;
         private ToggleButton _shimmerGradientToggle;
         private ToggleButton _sandToggle;
+        private ToggleButton _stardustToggle;
         private ToggleButton _starModeToggle;
         private ToggleButton _pinButton;
         private Button _settingsButton;
@@ -160,9 +162,11 @@ namespace SeptemberCountdown
         private Border _nebulaPanel;
         private ToggleButton _nebulaToggle;
         private Button _nebulaShuffleButton;
+        private TextBlock _nebulaHintText;
         private Border _mainCard;
         private Grid _topBar;
         private Grid _cardContent;
+        private StardustLayer _stardustLayer;
         private Grid _footer;
         private Grid _progressArea;
         private Border _cardShadow;
@@ -229,6 +233,7 @@ namespace SeptemberCountdown
             _previewShimmerGradient = _settings.ShimmerGradient;
             _previewSandDigits = _settings.SandDigits;
             _previewSandPalette = _settings.SandPalette;
+            _previewStardust = _settings.Stardust;
             _lastTarget = _settings.GetTarget();
 
             LoadInterface();
@@ -372,6 +377,7 @@ namespace SeptemberCountdown
             _shimmerToggle = Find<ToggleButton>("ShimmerToggle");
             _shimmerGradientToggle = Find<ToggleButton>("ShimmerGradientToggle");
             _sandToggle = Find<ToggleButton>("SandToggle");
+            _stardustToggle = Find<ToggleButton>("StardustToggle");
             _sandPalettePanel = Find<Border>("SandPalettePanel");
             _sandGold = Find<Button>("SandGold");
             _sandRose = Find<Button>("SandRose");
@@ -381,6 +387,7 @@ namespace SeptemberCountdown
             _nebulaPanel = Find<Border>("NebulaPanel");
             _nebulaToggle = Find<ToggleButton>("NebulaRandomToggle");
             _nebulaShuffleButton = Find<Button>("NebulaShuffleButton");
+            _nebulaHintText = Find<TextBlock>("NebulaHintText");
             _starModeToggle = Find<ToggleButton>("StarModeToggle");
             _starIdleBox = Find<TextBox>("StarIdleBox");
             _starIdlePanel = Find<StackPanel>("StarIdlePanel");
@@ -500,6 +507,11 @@ namespace SeptemberCountdown
             _shimmerGradientToggle.Unchecked += OnDigitEffectToggleChanged;
             _sandToggle.Checked += OnDigitEffectToggleChanged;
             _sandToggle.Unchecked += OnDigitEffectToggleChanged;
+            if (_stardustToggle != null)
+            {
+                _stardustToggle.Checked += OnStardustToggleChanged;
+                _stardustToggle.Unchecked += OnStardustToggleChanged;
+            }
             if (_sandGold != null) _sandGold.Click += OnSandPaletteClick;
             if (_sandRose != null) _sandRose.Click += OnSandPaletteClick;
             if (_sandIce != null) _sandIce.Click += OnSandPaletteClick;
@@ -649,6 +661,7 @@ namespace SeptemberCountdown
 
             SyncDigitLayerGeometry();
             ApplyDigitEffects();
+            ApplyStardust();
         }
 
         private static DropShadowEffect CreateTextShadow(Color color, double blur, double depth)
@@ -717,6 +730,39 @@ namespace SeptemberCountdown
             if (_minutesSheen != null) _minutesSheen.Text = _minutesText.Text;
             if (_secondsRim != null) _secondsRim.Text = _secondsText.Text;
             if (_secondsSheen != null) _secondsSheen.Text = _secondsText.Text;
+        }
+
+        private void ApplyStardust()
+        {
+            if (_cardContent == null)
+            {
+                return;
+            }
+            if (_stardustLayer == null)
+            {
+                ThemePalette palette = GetPalette(_settings.Theme);
+                _stardustLayer = new StardustLayer(palette.Accent1, palette.Accent2);
+                Grid.SetRowSpan(_stardustLayer, 3);
+                Panel.SetZIndex(_stardustLayer, -1);
+                _cardContent.Children.Insert(0, _stardustLayer);
+            }
+            else
+            {
+                ThemePalette palette = GetPalette(_settings.Theme);
+                _stardustLayer.SetColors(palette.Accent1, palette.Accent2);
+            }
+            _stardustLayer.Visibility = _previewStardust ? Visibility.Visible : Visibility.Collapsed;
+            _stardustLayer.SetActive(_previewStardust);
+        }
+
+        private void OnStardustToggleChanged(object sender, RoutedEventArgs e)
+        {
+            if (_stardustToggle == null)
+            {
+                return;
+            }
+            _previewStardust = _stardustToggle.IsChecked == true;
+            ApplyStardust();
         }
 
         private void ApplyDigitEffects()
@@ -1810,6 +1856,10 @@ namespace SeptemberCountdown
             _shimmerToggle.IsChecked = _settings.Shimmer;
             _shimmerGradientToggle.IsChecked = _settings.ShimmerGradient;
             _sandToggle.IsChecked = _settings.SandDigits;
+            if (_stardustToggle != null)
+            {
+                _stardustToggle.IsChecked = _settings.Stardust;
+            }
             _syncingDigitToggles = false;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
@@ -1830,6 +1880,7 @@ namespace SeptemberCountdown
             {
                 _settingsScroll.ScrollToTop();
             }
+            ShowSettingsPage("time");
             UpdateNavSelection(_navTime);
         }
 
@@ -1960,6 +2011,7 @@ namespace SeptemberCountdown
             _settings.ShimmerGradient = _shimmerGradientToggle.IsChecked == true;
             _settings.SandDigits = sandDigits;
             _settings.SandPalette = string.IsNullOrEmpty(_previewSandPalette) ? "gold" : _previewSandPalette;
+            _settings.Stardust = _stardustToggle != null && _stardustToggle.IsChecked == true;
             _settings.UpdateFeed = updateFeed;
             _settings.StarMode = _starModeToggle.IsChecked == true;
             _settings.StarIdleMinutes = starIdleMinutes;
@@ -2105,12 +2157,17 @@ namespace SeptemberCountdown
             _shimmerToggle.IsChecked = defaults.Shimmer;
             _shimmerGradientToggle.IsChecked = defaults.ShimmerGradient;
             _sandToggle.IsChecked = defaults.SandDigits;
+            if (_stardustToggle != null)
+            {
+                _stardustToggle.IsChecked = defaults.Stardust;
+            }
             _syncingDigitToggles = false;
             _previewTheme = defaults.Theme;
             _previewShimmer = defaults.Shimmer;
             _previewShimmerGradient = defaults.ShimmerGradient;
             _previewSandDigits = defaults.SandDigits;
             _previewSandPalette = defaults.SandPalette;
+            _previewStardust = defaults.Stardust;
             UpdateShimmerGradientVisibility();
             UpdateSandPaletteVisibility();
             UpdateSandPaletteSelection(_previewSandPalette);
@@ -2155,10 +2212,8 @@ namespace SeptemberCountdown
             };
             Color normalBorder = Color.FromArgb(24, 255, 255, 255);
             Color normalBackground = Color.FromArgb(11, 255, 255, 255);
-            Brush accent = _root.Resources.Contains("AccentBrush")
-                ? (Brush)_root.Resources["AccentBrush"]
-                : Brushes.White;
             Color accentText = ((SolidColorBrush)_root.Resources["AccentColor"]).Color;
+            Brush accent = new SolidColorBrush(accentText);
 
             for (int i = 0; i < buttons.Length; i++)
             {
@@ -2216,6 +2271,7 @@ namespace SeptemberCountdown
                 UpdateThemeSelection(_previewTheme);
             }
             ApplyDigitEffects();
+            ApplyStardust();
         }
 
         private static ThemePalette GetPalette(string theme)
@@ -2391,9 +2447,10 @@ namespace SeptemberCountdown
             {
                 _sandGold, _sandRose, _sandIce, _sandJade, _sandAmethyst
             };
-            Brush accent = _root.Resources.Contains("AccentBrush")
-                ? (Brush)_root.Resources["AccentBrush"]
-                : Brushes.White;
+            Color accentColor = _root.Resources.Contains("AccentColor")
+                ? ((SolidColorBrush)_root.Resources["AccentColor"]).Color
+                : Color.FromRgb(167, 139, 250);
+            Brush accent = new SolidColorBrush(accentColor);
             for (int i = 0; i < buttons.Length; i++)
             {
                 Button button = buttons[i];
@@ -2432,10 +2489,21 @@ namespace SeptemberCountdown
             }
             bool visible = _starModeToggle != null && _starModeToggle.IsChecked == true;
             _nebulaPanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            bool enabled = _nebulaToggle != null && _nebulaToggle.IsChecked == true;
+            if (_nebulaShuffleButton != null)
+            {
+                _nebulaShuffleButton.IsEnabled = enabled;
+                _nebulaShuffleButton.Opacity = enabled ? 1.0 : 0.45;
+            }
+            if (_nebulaHintText != null)
+            {
+                _nebulaHintText.Opacity = enabled ? 0.92 : 0.5;
+            }
         }
 
         private void OnNebulaToggleChanged(object sender, RoutedEventArgs e)
         {
+            UpdateNebulaPanelVisibility();
             if (_validationText != null)
             {
                 _validationText.Text = "";
@@ -2444,6 +2512,10 @@ namespace SeptemberCountdown
 
         private void OnNebulaShuffleClick(object sender, RoutedEventArgs e)
         {
+            if (_nebulaToggle != null && _nebulaToggle.IsChecked != true)
+            {
+                return;
+            }
             _forceRandomNebula = true;
             EnterStarMode();
         }
@@ -2534,13 +2606,14 @@ namespace SeptemberCountdown
             {
                 randomNebula = _nebulaToggle.IsChecked == true;
             }
-            NebulaProfile nebulaProfile = (_forceRandomNebula || randomNebula)
+            bool showNebula = _forceRandomNebula || randomNebula;
+            NebulaProfile nebulaProfile = showNebula
                 ? NebulaProfile.CreateRandom(new Random())
                 : null;
             _forceRandomNebula = false;
             StarWindow star = new StarWindow(_settings, this, center,
                 palette.Accent1, palette.Accent2, palette.A, palette.B, palette.C, palette.D,
-                nebulaProfile);
+                nebulaProfile, showNebula);
             _starWindow = star;
             star.Closed += delegate
             {
@@ -2777,30 +2850,73 @@ namespace SeptemberCountdown
             {
                 return;
             }
-            FrameworkElement target = null;
-            string key = button.Tag.ToString();
-            if (key == "time") target = _root.FindName("SectionTime") as FrameworkElement;
-            else if (key == "digital") target = _root.FindName("SectionDigital") as FrameworkElement;
-            else if (key == "colors") target = _root.FindName("SectionColors") as FrameworkElement;
-            else if (key == "star") target = _root.FindName("SectionStar") as FrameworkElement;
-            else if (key == "window") target = _root.FindName("SectionWindow") as FrameworkElement;
-            else if (key == "about") target = _root.FindName("SectionAbout") as FrameworkElement;
-            if (key == "about")
-            {
-                if (_settingsScroll != null)
-                {
-                    Dispatcher.BeginInvoke(new Action(delegate
-                    {
-                        _settingsScroll.ScrollToEnd();
-                    }), DispatcherPriority.Background);
-                }
-            }
-            else if (target != null)
-            {
-                target.BringIntoView(new Rect(0, 0, Math.Max(1, target.ActualWidth),
-                    Math.Max(1, target.ActualHeight)));
-            }
+            ShowSettingsPage(button.Tag.ToString());
             UpdateNavSelection(button);
+        }
+
+        private void ShowSettingsPage(string key)
+        {
+            if (_settingsScroll == null)
+            {
+                return;
+            }
+            StackPanel content = _settingsScroll.Content as StackPanel;
+            if (content == null)
+            {
+                return;
+            }
+            int time = IndexOfChild(content, "SectionTime");
+            int digital = IndexOfChild(content, "SectionDigital");
+            int window = IndexOfChild(content, "SectionWindow");
+            int star = IndexOfChild(content, "SectionStar");
+            int colors = IndexOfChild(content, "SectionColors");
+            int about = IndexOfChild(content, "SectionAbout");
+            int start;
+            int end;
+            switch (key)
+            {
+                case "digital":
+                    start = digital; end = window; break;
+                case "colors":
+                    start = colors; end = about; break;
+                case "star":
+                    start = star; end = colors; break;
+                case "window":
+                    start = window; end = star; break;
+                case "about":
+                    start = about; end = content.Children.Count; break;
+                default:
+                    start = time; end = digital; break;
+            }
+            if (start < 0)
+            {
+                return;
+            }
+            if (end <= start)
+            {
+                end = content.Children.Count;
+            }
+            for (int i = 0; i < content.Children.Count; i++)
+            {
+                content.Children[i].Visibility = i >= start && i < end
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+            _settingsScroll.ScrollToTop();
+        }
+
+        private int IndexOfChild(StackPanel panel, string name)
+        {
+            if (panel == null || _root == null)
+            {
+                return -1;
+            }
+            FrameworkElement element = _root.FindName(name) as FrameworkElement;
+            if (element == null)
+            {
+                return -1;
+            }
+            return panel.Children.IndexOf(element);
         }
 
         private void UpdateNavSelection(Button active)
@@ -2809,9 +2925,6 @@ namespace SeptemberCountdown
             {
                 _navTime, _navDigital, _navColors, _navStar, _navWindow, _navAbout
             };
-            Brush accent = _root.Resources.Contains("AccentBrush")
-                ? (Brush)_root.Resources["AccentBrush"]
-                : Brushes.White;
             Color accentText = _root.Resources.Contains("AccentColor")
                 ? ((SolidColorBrush)_root.Resources["AccentColor"]).Color
                 : Color.FromRgb(167, 139, 250);
