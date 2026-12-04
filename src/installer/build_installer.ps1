@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) {
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $fw = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fw 'WPF'
-$out = Join-Path $releaseDir 'SeptemberCountdown_v2.4.0_Setup.exe'
+$out = Join-Path $releaseDir 'SeptemberCountdown_v2.5.0_Setup.exe'
 
 $args = @(
     '/nologo',
