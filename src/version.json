@@ -1,6 +1,6 @@
 {
-  "version": "2.4.0",
-  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.4.0/SeptemberCountdown_v2.4.0_Setup.exe",
+  "version": "2.5.0",
+  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.5.0/SeptemberCountdown_v2.5.0_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
-  "notes": "九月倒计时 v2.4.0：移除液态玻璃与显示效果设置，只保留纯透明；星空时间改为 Pinyon Script 手写出现；启动改为图标描绘动画；设置加入侧边栏与关于页；移除烧脑时刻。"
+  "notes": "九月倒计时 v2.5.0：设置改为星空界面并实现真正的分类分页；星空星云开关关闭后不再显示星云；星空日期也使用 Pinyon Script；新增星尘呼吸效果；修复与优化。"
 }
