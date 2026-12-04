@@ -24,6 +24,7 @@ namespace SeptemberCountdown
         private readonly Color _nebula3;
         private readonly Color _nebula4;
         private readonly NebulaProfile _nebulaProfile;
+        private readonly bool _showNebula;
         private readonly TranslateTransform _contentShift = new TranslateTransform();
         private readonly ScaleTransform _contentScale = new ScaleTransform(0.92, 0.92);
         private readonly ScaleTransform _skyScale = new ScaleTransform(0.92, 0.92);
@@ -40,6 +41,7 @@ namespace SeptemberCountdown
         private ScaleTransform _galaxyScale = new ScaleTransform(0.9, 0.9);
         private FrameworkElement _clockPanel;
         private TextBlock _clockDate;
+        private TextBlock _clockWeekday;
         private readonly List<ClockGlyph> _clockGlyphs = new List<ClockGlyph>();
         private DispatcherTimer _timer;
         private DispatcherTimer _clockWriteTimer;
@@ -56,7 +58,7 @@ namespace SeptemberCountdown
 
         internal StarWindow(AppSettings settings, Window owner, Point ownerCenterScreen,
             Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3, Color nebula4,
-            NebulaProfile nebulaProfile)
+            NebulaProfile nebulaProfile, bool showNebula)
         {
             _settings = settings;
             _ownerCenterScreen = ownerCenterScreen;
@@ -67,6 +69,7 @@ namespace SeptemberCountdown
             _nebula3 = nebula3;
             _nebula4 = nebula4;
             _nebulaProfile = nebulaProfile;
+            _showNebula = showNebula;
 
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
@@ -110,17 +113,20 @@ namespace SeptemberCountdown
         private void BuildInterface()
         {
             Grid root = new Grid();
-            _starfield = new Starfield(_accent1, _accent2, _nebula1, _nebula2, _nebula3);
+            _starfield = new Starfield(_accent1, _accent2, _nebula1, _nebula2, _nebula3, _showNebula);
             _starfield.RenderTransform = _skyScale;
             _starfield.RenderTransformOrigin = new Point(0.5, 0.5);
             _starfield.Opacity = 0;
             root.Children.Add(_starfield);
 
-            _galaxyRing = new GalaxyRing(_nebulaProfile);
-            _galaxyRing.RenderTransform = _galaxyScale;
-            _galaxyRing.RenderTransformOrigin = new Point(0.5, 0.5);
-            _galaxyRing.Opacity = 0;
-            root.Children.Add(_galaxyRing);
+            if (_showNebula)
+            {
+                _galaxyRing = new GalaxyRing(_nebulaProfile);
+                _galaxyRing.RenderTransform = _galaxyScale;
+                _galaxyRing.RenderTransformOrigin = new Point(0.5, 0.5);
+                _galaxyRing.Opacity = 0;
+                root.Children.Add(_galaxyRing);
+            }
 
             Grid content = new Grid();
             _contentGrid = content;
@@ -257,20 +263,36 @@ namespace SeptemberCountdown
             }
             clock.Children.Add(timeRow);
 
-            _clockDate = CreateClockText("0000.00.00", 11, FontWeights.Normal,
-                Color.FromRgb(170, 186, 210));
-            _clockDate.HorizontalAlignment = HorizontalAlignment.Right;
-            _clockDate.Margin = new Thickness(0, 3, 0, 0);
-            clock.Children.Add(_clockDate);
+            StackPanel dateRow = new StackPanel();
+            dateRow.Orientation = Orientation.Horizontal;
+            dateRow.HorizontalAlignment = HorizontalAlignment.Right;
+            dateRow.Margin = new Thickness(0, 3, 0, 0);
+            _clockDate = CreateClockText("0000.00.00", 17, FontWeights.Normal,
+                Color.FromRgb(180, 194, 218));
+            _clockDate.FontFamily = CreatePinyonFont();
+            _clockDate.VerticalAlignment = VerticalAlignment.Center;
+            dateRow.Children.Add(_clockDate);
+            _clockWeekday = CreateClockText("· 周五", 10, FontWeights.Normal,
+                Color.FromRgb(150, 168, 195));
+            _clockWeekday.Margin = new Thickness(7, 2, 0, 0);
+            _clockWeekday.VerticalAlignment = VerticalAlignment.Bottom;
+            dateRow.Children.Add(_clockWeekday);
+            clock.Children.Add(dateRow);
 
             return clock;
+        }
+
+        private static FontFamily CreatePinyonFont()
+        {
+            // 安装包会把字体装到当前用户字体目录，启动时也会检查一次；
+            // 这里优先使用系统已注册的字体族，避免 WPF 对 pack URI 的兼容差异。
+            return new FontFamily("Pinyon Script");
         }
 
         private void AddClockGlyph(StackPanel row, char c, double size, Color color, bool seconds)
         {
             TextBlock block = CreateClockText(c.ToString(), size, FontWeights.Normal, color);
-            block.FontFamily = new FontFamily(new Uri("pack://application:,,,/"),
-                "./Assets/PinyonScript-Regular.ttf#Pinyon Script");
+            block.FontFamily = CreatePinyonFont();
             if (seconds)
             {
                 block.Margin = new Thickness(_clockGlyphs.Count >= 5 && _clockGlyphs.Count == 5
@@ -412,16 +434,19 @@ namespace SeptemberCountdown
             _skyScale.BeginAnimation(ScaleTransform.ScaleXProperty, skyScaleX);
             _skyScale.BeginAnimation(ScaleTransform.ScaleYProperty, skyScaleX);
 
-            DoubleAnimation ringFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(1000));
-            ringFade.BeginTime = TimeSpan.FromMilliseconds(180);
-            ringFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
-            _galaxyRing.BeginAnimation(OpacityProperty, ringFade);
+            if (_galaxyRing != null)
+            {
+                DoubleAnimation ringFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(1000));
+                ringFade.BeginTime = TimeSpan.FromMilliseconds(180);
+                ringFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+                _galaxyRing.BeginAnimation(OpacityProperty, ringFade);
 
-            DoubleAnimation ringScale = new DoubleAnimation(0.9, 1, TimeSpan.FromMilliseconds(1200));
-            ringScale.BeginTime = TimeSpan.FromMilliseconds(120);
-            ringScale.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
-            _galaxyScale.BeginAnimation(ScaleTransform.ScaleXProperty, ringScale);
-            _galaxyScale.BeginAnimation(ScaleTransform.ScaleYProperty, ringScale);
+                DoubleAnimation ringScale = new DoubleAnimation(0.9, 1, TimeSpan.FromMilliseconds(1200));
+                ringScale.BeginTime = TimeSpan.FromMilliseconds(120);
+                ringScale.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
+                _galaxyScale.BeginAnimation(ScaleTransform.ScaleXProperty, ringScale);
+                _galaxyScale.BeginAnimation(ScaleTransform.ScaleYProperty, ringScale);
+            }
 
             DoubleAnimation clockFade = new DoubleAnimation(0, 0.96, TimeSpan.FromMilliseconds(650));
             clockFade.BeginTime = TimeSpan.FromMilliseconds(650);
@@ -502,8 +527,8 @@ namespace SeptemberCountdown
                     _clockGlyphs[i].Block.Text = text[i].ToString();
                 }
             }
-            _clockDate.Text = now.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture) +
-                " · " + WeekdayName(now.DayOfWeek);
+            _clockDate.Text = now.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture);
+            _clockWeekday.Text = "· " + WeekdayName(now.DayOfWeek);
         }
 
         private static string WeekdayName(DayOfWeek day)
