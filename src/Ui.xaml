@@ -321,7 +321,7 @@
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="12,0,12,0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -955,8 +955,15 @@
 
     <!-- Settings overlay -->
     <Grid x:Name="SettingsOverlay" Visibility="Collapsed" Background="#77030912">
-        <Border x:Name="SettingsPanel" Width="418" HorizontalAlignment="Right" Background="#F5080C14"
-                BorderBrush="#2AFFFFFF" BorderThickness="1,0,0,0" CornerRadius="24,0,0,24">
+        <Border x:Name="SettingsPanel" Width="418" HorizontalAlignment="Right"
+                BorderBrush="#3A9F8BFA" BorderThickness="1" CornerRadius="24">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#E60A0D1A" Offset="0"/>
+                    <GradientStop Color="#E60C1024" Offset="0.52"/>
+                    <GradientStop Color="#E6080C18" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.RenderTransform>
                 <TranslateTransform x:Name="SettingsSlide" X="430"/>
             </Border.RenderTransform>
@@ -968,10 +975,27 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
+                <Border Height="2" VerticalAlignment="Top" IsHitTestVisible="False"
+                        CornerRadius="24,24,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#00A78BFA" Offset="0"/>
+                            <GradientStop Color="#88A78BFA" Offset="0.38"/>
+                            <GradientStop Color="#8822D3EE" Offset="0.7"/>
+                            <GradientStop Color="#0022D3EE" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
                 <Grid Grid.Row="0" Margin="27,21,19,12">
                     <StackPanel>
-                        <TextBlock Text="设置" FontFamily="Microsoft YaHei UI" FontSize="21" FontWeight="SemiBold"
-                                   Foreground="#F7F9FF"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="✦" FontFamily="Segoe UI Symbol" FontSize="16"
+                                       Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
+                            <TextBlock Text="设置" FontFamily="Microsoft YaHei UI" FontSize="21" FontWeight="SemiBold"
+                                       Foreground="#F7F9FF"/>
+                        </StackPanel>
                         <TextBlock Text="自定义你的倒计时 · powered by 九月" FontFamily="Microsoft YaHei UI"
                                    FontSize="10" Foreground="#8B99B0" Margin="0,4,0,0"/>
                     </StackPanel>
@@ -989,7 +1013,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel x:Name="SettingsNav" Grid.Column="0" Margin="18,8,0,2">
                         <TextBlock Text="设置分类" FontFamily="Microsoft YaHei UI" FontSize="9"
-                                   Foreground="#5F7088" Margin="12,0,0,8"/>
+                                   Foreground="#5F7088" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                         <Button x:Name="NavTime" Tag="time" Style="{StaticResource SettingsNavButton}" Content="时间与目标"
                                 AutomationProperties.Name="时间与目标分类"/>
                         <Button x:Name="NavDigital" Tag="digital" Style="{StaticResource SettingsNavButton}" Content="数字效果"
@@ -1195,6 +1219,19 @@
                                    FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                    Margin="0,2,0,0" TextWrapping="Wrap"/>
 
+                        <Grid Height="66">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="星尘呼吸" FontFamily="Microsoft YaHei UI" FontSize="12.5"
+                                           Foreground="#E6ECF6"/>
+                                <TextBlock Text="数字周围漂浮细微星尘和缓慢环绕的微光，比固定渐变更耐看"
+                                           FontFamily="Microsoft YaHei UI" FontSize="9.5"
+                                           Foreground="#90A0B6" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton x:Name="StardustToggle" Style="{StaticResource Switch}"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          AutomationProperties.Name="星尘呼吸开关"/>
+                        </Grid>
+
                         <Border Height="1" Background="#14FFFFFF" Margin="0,14,0,14"/>
 
                         <TextBlock x:Name="SectionWindow" Text="窗口行为" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
@@ -1284,20 +1321,20 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="星云" FontFamily="Microsoft YaHei UI" FontSize="11.5"
                                                        Foreground="#E6ECF6"/>
-                                            <TextBlock Text="每次进入星空时随机生成星云的颜色和形态"
+                                            <TextBlock Text="关闭后只显示星空，不再显示星云和银河环"
                                                        FontFamily="Microsoft YaHei UI" FontSize="9.5"
                                                        Foreground="#90A0B6" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <ToggleButton x:Name="NebulaRandomToggle" Style="{StaticResource Switch}"
                                                       HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                      AutomationProperties.Name="随机星云开关"/>
+                                                      AutomationProperties.Name="显示星云开关"/>
                                     </Grid>
                                     <Button x:Name="NebulaShuffleButton" Style="{StaticResource GhostButton}"
                                             Content="换一朵星云预览" Padding="12,5" FontSize="10"
                                             HorizontalAlignment="Left" Margin="0,2,0,0"
                                             AutomationProperties.Name="换一朵星云预览"/>
                                     <TextBlock x:Name="NebulaHintText"
-                                               Text="随机星云会从猎户座、玫瑰星云、蟹状星云、环状星云等配色中生成。"
+                                               Text="开启后从猎户座、玫瑰星云、蟹状星云、环状星云等配色中生成；关闭后只保留星点与银河。"
                                                FontFamily="Microsoft YaHei UI" FontSize="9.5"
                                                Foreground="#8A99AF" Margin="0,5,0,2" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -1444,9 +1481,9 @@
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.4"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.5"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v2.4" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.5" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1469,7 +1506,7 @@
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.4.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.5.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
