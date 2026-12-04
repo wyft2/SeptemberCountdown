@@ -49,6 +49,7 @@ namespace SeptemberCountdown
         private readonly Color _nebula1;
         private readonly Color _nebula2;
         private readonly Color _nebula3;
+        private readonly bool _showNebula;
         private RadialGradientBrush _nebulaA;
         private RadialGradientBrush _nebulaB;
         private RadialGradientBrush _nebulaC;
@@ -61,13 +62,15 @@ namespace SeptemberCountdown
         private double _staticWidth;
         private double _staticHeight;
 
-        internal Starfield(Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3)
+        internal Starfield(Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3,
+            bool showNebula)
         {
             _accent1 = accent1;
             _accent2 = accent2;
             _nebula1 = nebula1;
             _nebula2 = nebula2;
             _nebula3 = nebula3;
+            _showNebula = showNebula;
             IsHitTestVisible = false;
             SnapsToDevicePixels = false;
 
@@ -301,17 +304,20 @@ namespace SeptemberCountdown
             using (DrawingContext context = group.Open())
             {
                 context.DrawRectangle(_background, null, new Rect(0, 0, width, height));
-                context.PushClip(new RectangleGeometry(new Rect(0, 0, width, height)));
-                context.PushTransform(new RotateTransform(-22, width * 0.5, height * 0.5));
-                Rect band = new Rect(-width * 0.2, height * 0.32, width * 1.4, height * 0.3);
-                context.DrawRectangle(_milkyWay, null, band);
-                context.Pop();
-                context.Pop();
+                if (_showNebula)
+                {
+                    context.PushClip(new RectangleGeometry(new Rect(0, 0, width, height)));
+                    context.PushTransform(new RotateTransform(-22, width * 0.5, height * 0.5));
+                    Rect band = new Rect(-width * 0.2, height * 0.32, width * 1.4, height * 0.3);
+                    context.DrawRectangle(_milkyWay, null, band);
+                    context.Pop();
+                    context.Pop();
 
-                DrawNebula(context, _nebulaA, width * 0.24, height * 0.3, width * 0.58, height * 0.5);
-                DrawNebula(context, _nebulaB, width * 0.78, height * 0.58, width * 0.62, height * 0.6);
-                DrawNebula(context, _nebulaC, width * 0.56, height * 0.14, width * 0.42, height * 0.34);
-                DrawNebula(context, _nebulaD, width * 0.12, height * 0.82, width * 0.38, height * 0.3);
+                    DrawNebula(context, _nebulaA, width * 0.24, height * 0.3, width * 0.58, height * 0.5);
+                    DrawNebula(context, _nebulaB, width * 0.78, height * 0.58, width * 0.62, height * 0.6);
+                    DrawNebula(context, _nebulaC, width * 0.56, height * 0.14, width * 0.42, height * 0.34);
+                    DrawNebula(context, _nebulaD, width * 0.12, height * 0.82, width * 0.38, height * 0.3);
+                }
             }
             group.Freeze();
             return group;
