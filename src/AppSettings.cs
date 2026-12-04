@@ -19,6 +19,7 @@ namespace SeptemberCountdown
         public bool Shimmer { get; set; }
         public bool ShimmerGradient { get; set; }
         public bool SandDigits { get; set; }
+        public bool Stardust { get; set; }
         public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
         public bool StarMode { get; set; }
@@ -44,6 +45,7 @@ namespace SeptemberCountdown
             Shimmer = false;
             ShimmerGradient = false;
             SandDigits = false;
+            Stardust = true;
             SandPalette = "gold";
             UpdateFeed = "";
             StarMode = false;
@@ -52,7 +54,7 @@ namespace SeptemberCountdown
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 12;
+            Version = 13;
         }
 
         public static string SettingsDirectory
@@ -115,6 +117,7 @@ namespace SeptemberCountdown
             copy.Shimmer = Shimmer;
             copy.ShimmerGradient = ShimmerGradient;
             copy.SandDigits = SandDigits;
+        copy.Stardust = Stardust;
             copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
             copy.StarMode = StarMode;
@@ -146,6 +149,7 @@ namespace SeptemberCountdown
                 }
 
                 AppSettings fallback = CreateDefault();
+                bool wasOldVersion = loaded.Version < 13;
                 if (string.IsNullOrWhiteSpace(loaded.Name))
                 {
                     loaded.Name = fallback.Name;
@@ -200,7 +204,11 @@ namespace SeptemberCountdown
                     loaded.UpdateFeed = "";
                 }
                 loaded.UpdateFeed = loaded.UpdateFeed.Trim();
-                loaded.Version = 12;
+                if (wasOldVersion)
+                {
+                    loaded.Stardust = true;
+                }
+                loaded.Version = 13;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
