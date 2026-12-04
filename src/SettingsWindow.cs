@@ -37,8 +37,8 @@ namespace SeptemberCountdown
             _onEscapeEgg = onEscapeEgg;
 
             Title = "设置 - 九月倒计时";
-            Width = 720;
-            Height = 700;
+            Width = 736;
+            Height = 680;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             AllowsTransparency = true;
@@ -47,19 +47,26 @@ namespace SeptemberCountdown
             WindowStartupLocation = WindowStartupLocation.Manual;
 
             _root = new Grid();
-            _root.Margin = new Thickness(12);
+            _root.Margin = new Thickness(18);
             if (resources != null)
             {
                 _root.Resources = resources;
             }
 
+            SettingsBackdrop backdrop = new SettingsBackdrop();
+            _root.Children.Add(backdrop);
+
             if (_panel != null)
             {
                 _panel.Width = double.NaN;
                 _panel.HorizontalAlignment = HorizontalAlignment.Stretch;
-                _panel.CornerRadius = new CornerRadius(20);
+                _panel.CornerRadius = new CornerRadius(24);
                 _panel.BorderThickness = new Thickness(1);
-                _panel.BorderBrush = new SolidColorBrush(Color.FromArgb(46, 255, 255, 255));
+                LinearGradientBrush panelBorder = new LinearGradientBrush(
+                    Color.FromArgb(105, 167, 139, 250), Color.FromArgb(55, 34, 211, 238),
+                    new Point(0, 0), new Point(1, 1));
+                panelBorder.Freeze();
+                _panel.BorderBrush = panelBorder;
 
                 DropShadowEffect shadow = new DropShadowEffect();
                 shadow.BlurRadius = 24;
@@ -80,6 +87,14 @@ namespace SeptemberCountdown
                         headerPanel.Background = Brushes.Transparent;
                     }
                 }
+                if (innerGrid != null)
+                {
+                    SettingsBackdrop innerBackdrop = new SettingsBackdrop();
+                    innerBackdrop.Opacity = 0.48;
+                    Grid.SetRowSpan(innerBackdrop, 3);
+                    Panel.SetZIndex(innerBackdrop, -1);
+                    innerGrid.Children.Insert(0, innerBackdrop);
+                }
 
                 _root.Children.Add(_panel);
             }
@@ -92,7 +107,7 @@ namespace SeptemberCountdown
             if (_eggOverlay != null)
             {
                 Border eggClip = new Border();
-                eggClip.CornerRadius = new CornerRadius(20);
+                eggClip.CornerRadius = new CornerRadius(24);
                 eggClip.ClipToBounds = true;
                 eggClip.Child = _eggOverlay;
                 _root.Children.Add(eggClip);
