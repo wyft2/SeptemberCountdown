@@ -50,6 +50,10 @@ namespace SeptemberCountdown
         private readonly Color _nebula2;
         private readonly Color _nebula3;
         private readonly bool _showNebula;
+        private readonly int _activeStars;
+        private readonly int _activeDust;
+        private readonly int _activeShooters;
+        private readonly int _frameMs;
         private RadialGradientBrush _nebulaA;
         private RadialGradientBrush _nebulaB;
         private RadialGradientBrush _nebulaC;
@@ -63,7 +67,7 @@ namespace SeptemberCountdown
         private double _staticHeight;
 
         internal Starfield(Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3,
-            bool showNebula)
+            bool showNebula, string quality, int fps)
         {
             _accent1 = accent1;
             _accent2 = accent2;
@@ -71,6 +75,25 @@ namespace SeptemberCountdown
             _nebula2 = nebula2;
             _nebula3 = nebula3;
             _showNebula = showNebula;
+            if (quality == "performance")
+            {
+                _activeStars = 70;
+                _activeDust = 18;
+                _activeShooters = 1;
+            }
+            else if (quality == "high")
+            {
+                _activeStars = 190;
+                _activeDust = 46;
+                _activeShooters = 3;
+            }
+            else
+            {
+                _activeStars = 140;
+                _activeDust = 32;
+                _activeShooters = 2;
+            }
+            _frameMs = fps >= 60 ? 16 : (fps <= 20 ? 50 : 33);
             IsHitTestVisible = false;
             SnapsToDevicePixels = false;
 
@@ -83,7 +106,7 @@ namespace SeptemberCountdown
                 Color.FromRgb(255, 235, 206)
             };
 
-            for (int i = 0; i < _stars.Length; i++)
+            for (int i = 0; i < _activeStars; i++)
             {
                 Star star = new Star();
                 star.X = _random.NextDouble();
@@ -96,7 +119,7 @@ namespace SeptemberCountdown
                 _stars[i] = star;
             }
 
-            for (int i = 0; i < _dust.Length; i++)
+            for (int i = 0; i < _activeDust; i++)
             {
                 Dust dust = new Dust();
                 dust.X = _random.NextDouble();
@@ -109,7 +132,7 @@ namespace SeptemberCountdown
                 _dust[i] = dust;
             }
 
-            for (int i = 0; i < _shooters.Length; i++)
+            for (int i = 0; i < _activeShooters; i++)
             {
                 _shooters[i] = NewShooter(true);
             }
@@ -171,7 +194,7 @@ namespace SeptemberCountdown
             if (_timer == null)
             {
                 _timer = new DispatcherTimer(DispatcherPriority.Render);
-                _timer.Interval = TimeSpan.FromMilliseconds(33);
+                _timer.Interval = TimeSpan.FromMilliseconds(_frameMs);
                 _timer.Tick += OnTick;
             }
             _timer.Start();
@@ -188,7 +211,7 @@ namespace SeptemberCountdown
         private void OnTick(object sender, EventArgs e)
         {
             _time += 0.033;
-            for (int i = 0; i < _dust.Length; i++)
+            for (int i = 0; i < _activeDust; i++)
             {
                 Dust dust = _dust[i];
                 dust.X += dust.VX * 0.033;
@@ -199,7 +222,7 @@ namespace SeptemberCountdown
                 if (dust.Y > 1.02) dust.Y = -0.02;
             }
 
-            for (int i = 0; i < _shooters.Length; i++)
+            for (int i = 0; i < _activeShooters; i++)
             {
                 Shooter shooter = _shooters[i];
                 shooter.X += shooter.VX * 0.033;
@@ -248,7 +271,7 @@ namespace SeptemberCountdown
             }
             context.DrawDrawing(_staticBackground);
 
-            for (int i = 0; i < _dust.Length; i++)
+            for (int i = 0; i < _activeDust; i++)
             {
                 Dust dust = _dust[i];
                 SolidColorBrush brush = new SolidColorBrush(WithAlpha(dust.Color,
@@ -258,7 +281,7 @@ namespace SeptemberCountdown
                     new Point(dust.X * width, dust.Y * height), dust.Radius, dust.Radius);
             }
 
-            for (int i = 0; i < _stars.Length; i++)
+            for (int i = 0; i < _activeStars; i++)
             {
                 Star star = _stars[i];
                 double twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.Sin(_time * star.Speed + star.Phase));
@@ -276,7 +299,7 @@ namespace SeptemberCountdown
                 context.DrawEllipse(brush, null, new Point(x, y), star.Radius, star.Radius);
             }
 
-            for (int i = 0; i < _shooters.Length; i++)
+            for (int i = 0; i < _activeShooters; i++)
             {
                 Shooter shooter = _shooters[i];
                 double fade = 1.0 - Math.Abs((shooter.Life / shooter.MaxLife) - 0.5) * 1.2;
