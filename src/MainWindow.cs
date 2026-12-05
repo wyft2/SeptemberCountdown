@@ -39,6 +39,9 @@ namespace SeptemberCountdown
         private bool _previewSandDigits;
         private string _previewSandPalette;
         private bool _previewStardust;
+        private int _previewStardustDensity;
+        private string _previewStarQuality;
+        private int _previewStarFps;
         private bool _forceRandomNebula;
         private static bool _startupPlayed;
         private StartupLogo _startupLogo;
@@ -114,6 +117,15 @@ namespace SeptemberCountdown
         private ToggleButton _shimmerGradientToggle;
         private ToggleButton _sandToggle;
         private ToggleButton _stardustToggle;
+        private Border _stardustDensityPanel;
+        private Slider _stardustDensitySlider;
+        private TextBlock _stardustDensityText;
+        private Button _starQualityPerformance;
+        private Button _starQualityBalanced;
+        private Button _starQualityHigh;
+        private Button _starFps20;
+        private Button _starFps30;
+        private Button _starFps60;
         private ToggleButton _starModeToggle;
         private ToggleButton _pinButton;
         private Button _settingsButton;
@@ -234,6 +246,9 @@ namespace SeptemberCountdown
             _previewSandDigits = _settings.SandDigits;
             _previewSandPalette = _settings.SandPalette;
             _previewStardust = _settings.Stardust;
+            _previewStardustDensity = _settings.StardustDensity;
+            _previewStarQuality = _settings.StarQuality;
+            _previewStarFps = _settings.StarFps;
             _lastTarget = _settings.GetTarget();
 
             LoadInterface();
@@ -378,6 +393,15 @@ namespace SeptemberCountdown
             _shimmerGradientToggle = Find<ToggleButton>("ShimmerGradientToggle");
             _sandToggle = Find<ToggleButton>("SandToggle");
             _stardustToggle = Find<ToggleButton>("StardustToggle");
+            _stardustDensityPanel = Find<Border>("StardustDensityPanel");
+            _stardustDensitySlider = Find<Slider>("StardustDensitySlider");
+            _stardustDensityText = Find<TextBlock>("StardustDensityText");
+            _starQualityPerformance = Find<Button>("StarQualityPerformance");
+            _starQualityBalanced = Find<Button>("StarQualityBalanced");
+            _starQualityHigh = Find<Button>("StarQualityHigh");
+            _starFps20 = Find<Button>("StarFps20");
+            _starFps30 = Find<Button>("StarFps30");
+            _starFps60 = Find<Button>("StarFps60");
             _sandPalettePanel = Find<Border>("SandPalettePanel");
             _sandGold = Find<Button>("SandGold");
             _sandRose = Find<Button>("SandRose");
@@ -512,6 +536,10 @@ namespace SeptemberCountdown
                 _stardustToggle.Checked += OnStardustToggleChanged;
                 _stardustToggle.Unchecked += OnStardustToggleChanged;
             }
+            if (_stardustDensitySlider != null)
+            {
+                _stardustDensitySlider.ValueChanged += OnStardustDensityChanged;
+            }
             if (_sandGold != null) _sandGold.Click += OnSandPaletteClick;
             if (_sandRose != null) _sandRose.Click += OnSandPaletteClick;
             if (_sandIce != null) _sandIce.Click += OnSandPaletteClick;
@@ -530,6 +558,12 @@ namespace SeptemberCountdown
             _starModeToggle.Checked += OnStarModeToggleChanged;
             _starModeToggle.Unchecked += OnStarModeToggleChanged;
             _starPreviewButton.Click += OnStarPreviewClick;
+            if (_starQualityPerformance != null) _starQualityPerformance.Click += OnStarQualityClick;
+            if (_starQualityBalanced != null) _starQualityBalanced.Click += OnStarQualityClick;
+            if (_starQualityHigh != null) _starQualityHigh.Click += OnStarQualityClick;
+            if (_starFps20 != null) _starFps20.Click += OnStarFpsClick;
+            if (_starFps30 != null) _starFps30.Click += OnStarFpsClick;
+            if (_starFps60 != null) _starFps60.Click += OnStarFpsClick;
 
             _versionButton.Click += OnVersionButtonClick;
             if (_repoButton != null) _repoButton.Click += delegate { OpenExternalUrl("https://github.com/wyft2"); };
@@ -741,7 +775,7 @@ namespace SeptemberCountdown
             if (_stardustLayer == null)
             {
                 ThemePalette palette = GetPalette(_settings.Theme);
-                _stardustLayer = new StardustLayer(palette.Accent1, palette.Accent2);
+                _stardustLayer = new StardustLayer(palette.Accent1, palette.Accent2, _previewStardustDensity);
                 Grid.SetRowSpan(_stardustLayer, 3);
                 Panel.SetZIndex(_stardustLayer, -1);
                 _cardContent.Children.Insert(0, _stardustLayer);
@@ -751,6 +785,7 @@ namespace SeptemberCountdown
                 ThemePalette palette = GetPalette(_settings.Theme);
                 _stardustLayer.SetColors(palette.Accent1, palette.Accent2);
             }
+            _stardustLayer.SetDensity(_previewStardustDensity);
             _stardustLayer.Visibility = _previewStardust ? Visibility.Visible : Visibility.Collapsed;
             _stardustLayer.SetActive(_previewStardust);
         }
@@ -762,7 +797,32 @@ namespace SeptemberCountdown
                 return;
             }
             _previewStardust = _stardustToggle.IsChecked == true;
+            UpdateStardustPanelVisibility();
             ApplyStardust();
+        }
+
+        private void OnStardustDensityChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            _previewStardustDensity = (int)Math.Round(e.NewValue);
+            if (_stardustDensityText != null)
+            {
+                _stardustDensityText.Text = _previewStardustDensity + " 粒";
+            }
+            ApplyStardust();
+        }
+
+        private void UpdateStardustPanelVisibility()
+        {
+            if (_stardustDensityPanel != null)
+            {
+                _stardustDensityPanel.Visibility = _previewStardust
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+            if (_stardustDensityText != null)
+            {
+                _stardustDensityText.Text = _previewStardustDensity + " 粒";
+            }
         }
 
         private void ApplyDigitEffects()
@@ -1850,16 +1910,25 @@ namespace SeptemberCountdown
             {
                 _nebulaToggle.IsChecked = _settings.RandomNebula;
             }
+            _previewStarQuality = _settings.StarQuality;
+            _previewStarFps = _settings.StarFps;
             UpdateStarIdlePanelVisibility();
             UpdateNebulaPanelVisibility();
+            UpdateStarPerformanceSelection();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = _settings.Shimmer;
             _shimmerGradientToggle.IsChecked = _settings.ShimmerGradient;
             _sandToggle.IsChecked = _settings.SandDigits;
+            _previewStardustDensity = _settings.StardustDensity;
             if (_stardustToggle != null)
             {
                 _stardustToggle.IsChecked = _settings.Stardust;
             }
+            if (_stardustDensitySlider != null)
+            {
+                _stardustDensitySlider.Value = _previewStardustDensity;
+            }
+            UpdateStardustPanelVisibility();
             _syncingDigitToggles = false;
             _previewShimmer = _settings.Shimmer;
             _previewShimmerGradient = _settings.ShimmerGradient;
@@ -2012,9 +2081,14 @@ namespace SeptemberCountdown
             _settings.SandDigits = sandDigits;
             _settings.SandPalette = string.IsNullOrEmpty(_previewSandPalette) ? "gold" : _previewSandPalette;
             _settings.Stardust = _stardustToggle != null && _stardustToggle.IsChecked == true;
+            _settings.StardustDensity = _stardustDensitySlider != null
+                ? (int)Math.Round(_stardustDensitySlider.Value)
+                : _previewStardustDensity;
             _settings.UpdateFeed = updateFeed;
             _settings.StarMode = _starModeToggle.IsChecked == true;
             _settings.StarIdleMinutes = starIdleMinutes;
+            _settings.StarQuality = _previewStarQuality;
+            _settings.StarFps = _previewStarFps;
             _settings.RandomNebula = _nebulaToggle == null || _nebulaToggle.IsChecked == true;
             _settings.Theme = _previewTheme;
             if (!_settings.Save())
@@ -2151,16 +2225,25 @@ namespace SeptemberCountdown
             {
                 _nebulaToggle.IsChecked = defaults.RandomNebula;
             }
+            _previewStarQuality = defaults.StarQuality;
+            _previewStarFps = defaults.StarFps;
             UpdateStarIdlePanelVisibility();
             UpdateNebulaPanelVisibility();
+            UpdateStarPerformanceSelection();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = defaults.Shimmer;
             _shimmerGradientToggle.IsChecked = defaults.ShimmerGradient;
             _sandToggle.IsChecked = defaults.SandDigits;
+            _previewStardustDensity = defaults.StardustDensity;
             if (_stardustToggle != null)
             {
                 _stardustToggle.IsChecked = defaults.Stardust;
             }
+            if (_stardustDensitySlider != null)
+            {
+                _stardustDensitySlider.Value = defaults.StardustDensity;
+            }
+            UpdateStardustPanelVisibility();
             _syncingDigitToggles = false;
             _previewTheme = defaults.Theme;
             _previewShimmer = defaults.Shimmer;
@@ -2570,6 +2653,78 @@ namespace SeptemberCountdown
                 : Visibility.Collapsed;
         }
 
+        private void OnStarQualityClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null || button.Tag == null)
+            {
+                return;
+            }
+            _previewStarQuality = button.Tag.ToString();
+            UpdateStarPerformanceSelection();
+        }
+
+        private void OnStarFpsClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null || button.Tag == null)
+            {
+                return;
+            }
+            int fps;
+            if (int.TryParse(button.Tag.ToString(), out fps) && (fps == 20 || fps == 30 || fps == 60))
+            {
+                _previewStarFps = fps;
+                UpdateStarPerformanceSelection();
+            }
+        }
+
+        private void UpdateStarPerformanceSelection()
+        {
+            Color accentColor = _root.Resources.Contains("AccentColor")
+                ? ((SolidColorBrush)_root.Resources["AccentColor"]).Color
+                : Color.FromRgb(167, 139, 250);
+            Brush accentBrush = new SolidColorBrush(accentColor);
+            Brush normalBorder = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255));
+            Brush normalBackground = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255));
+            Brush selectedBackground = new SolidColorBrush(
+                Color.FromArgb(28, accentColor.R, accentColor.G, accentColor.B));
+            Button[] qualityButtons = new Button[]
+            {
+                _starQualityPerformance, _starQualityBalanced, _starQualityHigh
+            };
+            for (int i = 0; i < qualityButtons.Length; i++)
+            {
+                Button button = qualityButtons[i];
+                if (button == null) continue;
+                bool selected = button.Tag != null &&
+                    button.Tag.ToString() == _previewStarQuality;
+                button.BorderThickness = new Thickness(selected ? 1.5 : 1);
+                button.BorderBrush = selected ? accentBrush : normalBorder;
+                button.Background = selected ? selectedBackground : normalBackground;
+                button.Foreground = selected
+                    ? new SolidColorBrush(accentColor)
+                    : new SolidColorBrush(Color.FromRgb(169, 180, 202));
+            }
+            Button[] fpsButtons = new Button[]
+            {
+                _starFps20, _starFps30, _starFps60
+            };
+            for (int i = 0; i < fpsButtons.Length; i++)
+            {
+                Button button = fpsButtons[i];
+                if (button == null) continue;
+                bool selected = button.Tag != null &&
+                    button.Tag.ToString() == _previewStarFps.ToString(CultureInfo.InvariantCulture);
+                button.BorderThickness = new Thickness(selected ? 1.5 : 1);
+                button.BorderBrush = selected ? accentBrush : normalBorder;
+                button.Background = selected ? selectedBackground : normalBackground;
+                button.Foreground = selected
+                    ? new SolidColorBrush(accentColor)
+                    : new SolidColorBrush(Color.FromRgb(169, 180, 202));
+            }
+        }
+
         private void OnStarPreviewClick(object sender, RoutedEventArgs e)
         {
             EnterStarMode();
@@ -2613,7 +2768,7 @@ namespace SeptemberCountdown
             _forceRandomNebula = false;
             StarWindow star = new StarWindow(_settings, this, center,
                 palette.Accent1, palette.Accent2, palette.A, palette.B, palette.C, palette.D,
-                nebulaProfile, showNebula);
+                nebulaProfile, showNebula, _previewStarQuality, _previewStarFps);
             _starWindow = star;
             star.Closed += delegate
             {
