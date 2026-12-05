@@ -154,10 +154,15 @@
             <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Background" Value="#0FFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="#0FFFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="9" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -1232,6 +1237,27 @@
                                           AutomationProperties.Name="星尘呼吸开关"/>
                         </Grid>
 
+                        <Border x:Name="StardustDensityPanel" Visibility="Collapsed"
+                                BorderBrush="#2EFFFFFF" BorderThickness="2,0,0,0"
+                                Padding="12,0,0,0" Margin="0,0,0,4">
+                            <StackPanel Margin="0,2,0,8">
+                                <Grid Height="22">
+                                    <TextBlock Text="星尘粒子数量" FontFamily="Microsoft YaHei UI" FontSize="11"
+                                               Foreground="#C9D4E4" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="StardustDensityText" Text="34 粒"
+                                               FontFamily="Microsoft YaHei UI" FontSize="10"
+                                               Foreground="{DynamicResource AccentColor}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Slider x:Name="StardustDensitySlider" Minimum="8" Maximum="80"
+                                        Value="34" TickFrequency="2" IsSnapToTickEnabled="True"
+                                        Margin="0,3,0,0" AutomationProperties.Name="星尘粒子数量"/>
+                                <TextBlock Text="粒子越多越丰富，越少越省性能；调低后可明显减轻渲染压力。"
+                                           FontFamily="Microsoft YaHei UI" FontSize="9"
+                                           Foreground="#8A99AF" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
                         <Border Height="1" Background="#14FFFFFF" Margin="0,14,0,14"/>
 
                         <TextBlock x:Name="SectionWindow" Text="窗口行为" FontFamily="Microsoft YaHei UI" FontSize="10.5" FontWeight="SemiBold"
@@ -1342,6 +1368,43 @@
                             <TextBlock Text="进入星空后点击任意位置、按 Esc 或空格退出；不会影响倒计时目标时间。"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        Margin="0,5,0,2" TextWrapping="Wrap"/>
+
+                            <Border BorderBrush="#2EFFFFFF" BorderThickness="2,0,0,0" Padding="12,0,0,0"
+                                    Margin="0,10,0,2">
+                                <StackPanel Margin="0,2,0,4">
+                                    <TextBlock Text="性能与画质" FontFamily="Microsoft YaHei UI" FontSize="11.5"
+                                               Foreground="#E6ECF6"/>
+                                    <TextBlock Text="星云画质" FontFamily="Microsoft YaHei UI" FontSize="10"
+                                               Foreground="#B0BDD0" Margin="0,8,0,5"/>
+                                    <UniformGrid Columns="3">
+                                        <Button x:Name="StarQualityPerformance" Style="{StaticResource ChipButton}"
+                                                Content="流畅" Tag="performance" Margin="0,0,6,0"
+                                                AutomationProperties.Name="星云画质流畅"/>
+                                        <Button x:Name="StarQualityBalanced" Style="{StaticResource ChipButton}"
+                                                Content="平衡" Tag="balanced" Margin="0,0,6,0"
+                                                AutomationProperties.Name="星云画质平衡"/>
+                                        <Button x:Name="StarQualityHigh" Style="{StaticResource ChipButton}"
+                                                Content="高画质" Tag="high"
+                                                AutomationProperties.Name="星云画质高"/>
+                                    </UniformGrid>
+                                    <TextBlock Text="帧率" FontFamily="Microsoft YaHei UI" FontSize="10"
+                                               Foreground="#B0BDD0" Margin="0,9,0,5"/>
+                                    <UniformGrid Columns="3">
+                                        <Button x:Name="StarFps20" Style="{StaticResource ChipButton}"
+                                                Content="20 FPS" Tag="20" Margin="0,0,6,0"
+                                                AutomationProperties.Name="星空帧率20"/>
+                                        <Button x:Name="StarFps30" Style="{StaticResource ChipButton}"
+                                                Content="30 FPS" Tag="30" Margin="0,0,6,0"
+                                                AutomationProperties.Name="星空帧率30"/>
+                                        <Button x:Name="StarFps60" Style="{StaticResource ChipButton}"
+                                                Content="60 FPS" Tag="60"
+                                                AutomationProperties.Name="星空帧率60"/>
+                                    </UniformGrid>
+                                    <TextBlock Text="降低画质或帧率可显著减少 3D 星云与星空的渲染压力；平衡为默认。"
+                                               FontFamily="Microsoft YaHei UI" FontSize="9"
+                                               Foreground="#8A99AF" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
 
                         <Border Height="1" Background="#14FFFFFF" Margin="0,11,0,14"/>
@@ -1481,9 +1544,9 @@
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.5"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.5.5"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v2.5" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.5.5" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1506,7 +1569,7 @@
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.5.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.5.5.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
