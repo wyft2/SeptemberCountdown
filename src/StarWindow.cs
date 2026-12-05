@@ -25,6 +25,8 @@ namespace SeptemberCountdown
         private readonly Color _nebula4;
         private readonly NebulaProfile _nebulaProfile;
         private readonly bool _showNebula;
+        private readonly string _starQuality;
+        private readonly int _starFps;
         private readonly TranslateTransform _contentShift = new TranslateTransform();
         private readonly ScaleTransform _contentScale = new ScaleTransform(0.92, 0.92);
         private readonly ScaleTransform _skyScale = new ScaleTransform(0.92, 0.92);
@@ -45,6 +47,7 @@ namespace SeptemberCountdown
         private readonly List<ClockGlyph> _clockGlyphs = new List<ClockGlyph>();
         private DispatcherTimer _timer;
         private DispatcherTimer _clockWriteTimer;
+        private DispatcherTimer _clockRevealTimer;
         private bool _clockWritten;
         private bool _closed;
 
@@ -58,7 +61,7 @@ namespace SeptemberCountdown
 
         internal StarWindow(AppSettings settings, Window owner, Point ownerCenterScreen,
             Color accent1, Color accent2, Color nebula1, Color nebula2, Color nebula3, Color nebula4,
-            NebulaProfile nebulaProfile, bool showNebula)
+            NebulaProfile nebulaProfile, bool showNebula, string starQuality, int starFps)
         {
             _settings = settings;
             _ownerCenterScreen = ownerCenterScreen;
@@ -70,6 +73,8 @@ namespace SeptemberCountdown
             _nebula4 = nebula4;
             _nebulaProfile = nebulaProfile;
             _showNebula = showNebula;
+            _starQuality = starQuality;
+            _starFps = starFps;
 
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
@@ -113,7 +118,8 @@ namespace SeptemberCountdown
         private void BuildInterface()
         {
             Grid root = new Grid();
-            _starfield = new Starfield(_accent1, _accent2, _nebula1, _nebula2, _nebula3, _showNebula);
+            _starfield = new Starfield(_accent1, _accent2, _nebula1, _nebula2, _nebula3, _showNebula,
+                _starQuality, _starFps);
             _starfield.RenderTransform = _skyScale;
             _starfield.RenderTransformOrigin = new Point(0.5, 0.5);
             _starfield.Opacity = 0;
@@ -121,7 +127,7 @@ namespace SeptemberCountdown
 
             if (_showNebula)
             {
-                _galaxyRing = new GalaxyRing(_nebulaProfile);
+                _galaxyRing = new GalaxyRing(_nebulaProfile, _starQuality, _starFps);
                 _galaxyRing.RenderTransform = _galaxyScale;
                 _galaxyRing.RenderTransformOrigin = new Point(0.5, 0.5);
                 _galaxyRing.Opacity = 0;
@@ -341,6 +347,14 @@ namespace SeptemberCountdown
                 reveal.BeginTime = begin;
                 reveal.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
                 reveal.FillBehavior = FillBehavior.HoldEnd;
+                ClockGlyph captured = glyph;
+                reveal.Completed += delegate
+                {
+                    captured.Clip.BeginAnimation(RectangleGeometry.RectProperty, null);
+                    captured.Block.BeginAnimation(OpacityProperty, null);
+                    captured.Block.Clip = null;
+                    captured.Block.Opacity = 1;
+                };
                 glyph.Clip.BeginAnimation(RectangleGeometry.RectProperty, reveal);
 
                 DoubleAnimation appear = new DoubleAnimation(0, 1,
@@ -348,6 +362,23 @@ namespace SeptemberCountdown
                 appear.BeginTime = begin;
                 glyph.Block.BeginAnimation(OpacityProperty, appear);
             }
+
+            // 兜底：书写结束后彻底移除每个字符的裁剪，避免数字变宽时被旧裁剪宽度切掉。
+            _clockRevealTimer = new DispatcherTimer();
+            _clockRevealTimer.Interval = TimeSpan.FromMilliseconds(1900);
+            _clockRevealTimer.Tick += delegate
+            {
+                _clockRevealTimer.Stop();
+                for (int i = 0; i < _clockGlyphs.Count; i++)
+                {
+                    ClockGlyph item = _clockGlyphs[i];
+                    item.Clip.BeginAnimation(RectangleGeometry.RectProperty, null);
+                    item.Block.BeginAnimation(OpacityProperty, null);
+                    item.Block.Clip = null;
+                    item.Block.Opacity = 1;
+                }
+            };
+            _clockRevealTimer.Start();
         }
 
         private static TextBlock CreateClockText(string text, double size, FontWeight weight,
@@ -590,6 +621,14 @@ namespace SeptemberCountdown
             {
                 _timer.Stop();
                 _timer = null;
+            }
+            if (_clockWriteTimer != null)
+            {
+                _clockWriteTimer.Stop();
+            }
+            if (_clockRevealTimer != null)
+            {
+                _clockRevealTimer.Stop();
             }
         }
     }
