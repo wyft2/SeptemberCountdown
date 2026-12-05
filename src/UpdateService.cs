@@ -245,7 +245,7 @@ namespace SeptemberCountdown
             }
 
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
-            request.UserAgent = "SeptemberCountdown/2.5";
+            request.UserAgent = "SeptemberCountdown/2.5.5";
             request.Accept = "application/json, text/plain, */*";
             request.Timeout = 4000;
             request.ReadWriteTimeout = 4000;
