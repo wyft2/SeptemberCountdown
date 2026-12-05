@@ -25,7 +25,8 @@ namespace SeptemberCountdown
             public Color Color;
         }
 
-        private readonly Dust[] _dust = new Dust[34];
+        private readonly Dust[] _dust = new Dust[80];
+        private int _density = 34;
         private readonly Random _random = new Random();
         private DispatcherTimer _timer;
         private double _time;
@@ -33,10 +34,11 @@ namespace SeptemberCountdown
         private Color _accent2;
         private bool _active;
 
-        internal StardustLayer(Color accent1, Color accent2)
+        internal StardustLayer(Color accent1, Color accent2, int density = 34)
         {
             _accent1 = accent1;
             _accent2 = accent2;
+            _density = Math.Max(8, Math.Min(80, density));
             IsHitTestVisible = false;
             SnapsToDevicePixels = false;
             Opacity = 0;
@@ -84,6 +86,12 @@ namespace SeptemberCountdown
             _accent2 = accent2;
         }
 
+        internal void SetDensity(int density)
+        {
+            _density = Math.Max(8, Math.Min(80, density));
+            InvalidateVisual();
+        }
+
         internal void SetActive(bool active)
         {
             _active = active;
@@ -127,7 +135,7 @@ namespace SeptemberCountdown
         private void OnTick(object sender, EventArgs e)
         {
             _time += 0.04;
-            for (int i = 0; i < _dust.Length; i++)
+            for (int i = 0; i < _density; i++)
             {
                 Dust item = _dust[i];
                 item.X += item.DriftX * 0.04;
@@ -158,7 +166,7 @@ namespace SeptemberCountdown
                 return;
             }
 
-            for (int i = 0; i < _dust.Length; i++)
+            for (int i = 0; i < _density; i++)
             {
                 Dust item = _dust[i];
                 double twinkle = 0.45 + 0.55 * Math.Sin(_time * item.Speed * 2.2 + item.Phase);
