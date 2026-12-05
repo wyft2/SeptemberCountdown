@@ -1,6 +1,6 @@
 {
-  "version": "2.5.0",
-  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.5.0/SeptemberCountdown_v2.5.0_Setup.exe",
+  "version": "2.5.5",
+  "url": "https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.5.5/SeptemberCountdown_v2.5.5_Setup.exe",
   "page": "https://github.com/wyft2/SeptemberCountdown/releases/latest",
-  "notes": "九月倒计时 v2.5.0：设置改为星空界面并实现真正的分类分页；星空星云开关关闭后不再显示星云；星空日期也使用 Pinyon Script；新增星尘呼吸效果；修复与优化。"
+  "notes": "九月倒计时 v2.5.5：星空设置分类、星尘粒子数量、星空性能/画质选项、Pinyon Script 时间与日期、星空星云开关修复。"
 }
