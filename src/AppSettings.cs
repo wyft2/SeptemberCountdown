@@ -20,6 +20,9 @@ namespace SeptemberCountdown
         public bool ShimmerGradient { get; set; }
         public bool SandDigits { get; set; }
         public bool Stardust { get; set; }
+        public int StardustDensity { get; set; }
+        public string StarQuality { get; set; }
+        public int StarFps { get; set; }
         public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
         public bool StarMode { get; set; }
@@ -46,6 +49,9 @@ namespace SeptemberCountdown
             ShimmerGradient = false;
             SandDigits = false;
             Stardust = true;
+            StardustDensity = 34;
+            StarQuality = "balanced";
+            StarFps = 30;
             SandPalette = "gold";
             UpdateFeed = "";
             StarMode = false;
@@ -54,7 +60,7 @@ namespace SeptemberCountdown
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 13;
+            Version = 14;
         }
 
         public static string SettingsDirectory
@@ -118,6 +124,9 @@ namespace SeptemberCountdown
             copy.ShimmerGradient = ShimmerGradient;
             copy.SandDigits = SandDigits;
         copy.Stardust = Stardust;
+        copy.StardustDensity = StardustDensity;
+        copy.StarQuality = StarQuality;
+        copy.StarFps = StarFps;
             copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
             copy.StarMode = StarMode;
@@ -149,7 +158,7 @@ namespace SeptemberCountdown
                 }
 
                 AppSettings fallback = CreateDefault();
-                bool wasOldVersion = loaded.Version < 13;
+                bool wasOldVersion = loaded.Version < 14;
                 if (string.IsNullOrWhiteSpace(loaded.Name))
                 {
                     loaded.Name = fallback.Name;
@@ -207,8 +216,21 @@ namespace SeptemberCountdown
                 if (wasOldVersion)
                 {
                     loaded.Stardust = true;
+                    loaded.StardustDensity = 34;
+                    loaded.StarQuality = "balanced";
+                    loaded.StarFps = 30;
                 }
-                loaded.Version = 13;
+                if (loaded.StardustDensity < 8) loaded.StardustDensity = 8;
+                if (loaded.StardustDensity > 80) loaded.StardustDensity = 80;
+                if (loaded.StarQuality != "performance" && loaded.StarQuality != "high")
+                {
+                    loaded.StarQuality = "balanced";
+                }
+                if (loaded.StarFps != 20 && loaded.StarFps != 30 && loaded.StarFps != 60)
+                {
+                    loaded.StarFps = 30;
+                }
+                loaded.Version = 14;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
