@@ -77,14 +77,25 @@ namespace SeptemberCountdown
                 _panel.Effect = shadow;
 
                 Grid innerGrid = _panel.Child as Grid;
-                if (innerGrid != null && innerGrid.Children.Count > 0)
+                if (innerGrid != null)
                 {
-                    UIElement header = innerGrid.Children[0];
-                    header.MouseLeftButtonDown += OnHeaderMouseLeftButtonDown;
-                    Panel headerPanel = header as Panel;
-                    if (headerPanel != null && headerPanel.Background == null)
+                    // 顶部星轨是第 0 个元素，不能再按 Children[0] 找标题栏；
+                    // 必须找 Row=0 的 Grid，否则拖动事件会落在 2px 星轨上。
+                    Grid headerGrid = null;
+                    for (int i = 0; i < innerGrid.Children.Count; i++)
                     {
-                        headerPanel.Background = Brushes.Transparent;
+                        Grid candidate = innerGrid.Children[i] as Grid;
+                        if (candidate != null && Grid.GetRow(candidate) == 0)
+                        {
+                            headerGrid = candidate;
+                            break;
+                        }
+                    }
+                    if (headerGrid != null)
+                    {
+                        headerGrid.MouseLeftButtonDown += OnHeaderMouseLeftButtonDown;
+                        headerGrid.Background = Brushes.Transparent;
+                        headerGrid.Cursor = Cursors.SizeAll;
                     }
                 }
                 if (innerGrid != null)
