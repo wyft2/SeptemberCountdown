@@ -227,6 +227,12 @@ namespace SeptemberCountdown
         private bool _transitioning;
 
         private readonly int _armCount;
+        private readonly int _activeArmStars;
+        private readonly int _activeKnots;
+        private readonly int _activeFieldStars;
+        private readonly int _textureSize;
+        private readonly int _raySteps;
+        private readonly int _frameMs;
         private DispatcherTimer _timer;
         private Stopwatch _stopwatch;
         private double _lastTimestamp;
@@ -234,7 +240,7 @@ namespace SeptemberCountdown
         private double _spin;
         private double _textureFade;
 
-        internal GalaxyRing(NebulaProfile profile = null)
+        internal GalaxyRing(NebulaProfile profile = null, string quality = "balanced", int fps = 30)
         {
             NebulaProfile[] presets = NebulaProfile.GetAllPresets();
             if (profile != null)
@@ -263,10 +269,35 @@ namespace SeptemberCountdown
             _nextIndex = _profiles.Count > 1 ? PickRandomOtherIndex(0) : 0;
 
             _armCount = profile != null ? profile.Arms : 2;
+            if (quality == "performance")
+            {
+                _textureSize = 256;
+                _raySteps = 20;
+                _activeArmStars = 180;
+                _activeKnots = 8;
+                _activeFieldStars = 50;
+            }
+            else if (quality == "high")
+            {
+                _textureSize = 448;
+                _raySteps = 32;
+                _activeArmStars = 420;
+                _activeKnots = 18;
+                _activeFieldStars = 110;
+            }
+            else
+            {
+                _textureSize = 352;
+                _raySteps = 26;
+                _activeArmStars = 300;
+                _activeKnots = 12;
+                _activeFieldStars = 75;
+            }
+            _frameMs = fps >= 60 ? 16 : (fps <= 20 ? 50 : 33);
             IsHitTestVisible = false;
-            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
+            RenderOptions.SetBitmapScalingMode(this, quality == "high" ? BitmapScalingMode.HighQuality : BitmapScalingMode.LowQuality);
 
-            for (int i = 0; i < _armStars.Length; i++)
+            for (int i = 0; i < _activeArmStars; i++)
             {
                 ArmStar star = new ArmStar();
                 star.Arm = i % _armCount;
@@ -283,8 +314,8 @@ namespace SeptemberCountdown
                 _armStars[i] = star;
             }
 
-            int knotsPerArm = (_knots.Length + _armCount - 1) / _armCount;
-            for (int i = 0; i < _knots.Length; i++)
+            int knotsPerArm = (_activeKnots + _armCount - 1) / _armCount;
+            for (int i = 0; i < _activeKnots; i++)
             {
                 Knot knot = new Knot();
                 knot.Arm = i % _armCount;
@@ -297,7 +328,7 @@ namespace SeptemberCountdown
                 _knots[i] = knot;
             }
 
-            for (int i = 0; i < _fieldStars.Length; i++)
+            for (int i = 0; i < _activeFieldStars; i++)
             {
                 FieldStar star = new FieldStar();
                 star.Angle = _random.NextDouble() * Math.PI * 2;
@@ -365,13 +396,13 @@ namespace SeptemberCountdown
             });
         }
 
-        private static BitmapSource BuildVolumetricNebula(NebulaProfile p)
+        private BitmapSource BuildVolumetricNebula(NebulaProfile p)
         {
-            const int size = TextureSize;
-            const int steps = 32;
+            int size = _textureSize;
+            int steps = _raySteps;
             const double tStart = 1.25;
             const double tEnd = 4.95;
-            const double dt = (tEnd - tStart) / steps;
+            double dt = (tEnd - tStart) / steps;
 
             double[] hdrR = new double[size * size];
             double[] hdrG = new double[size * size];
@@ -714,7 +745,7 @@ namespace SeptemberCountdown
             if (_timer == null)
             {
                 _timer = new DispatcherTimer(DispatcherPriority.Render);
-                _timer.Interval = TimeSpan.FromMilliseconds(33);
+                _timer.Interval = TimeSpan.FromMilliseconds(_frameMs);
                 _timer.Tick += OnTick;
             }
             _timer.Start();
@@ -850,7 +881,7 @@ namespace SeptemberCountdown
             context.PushTransform(new RotateTransform(-18.0, cx, cy));
             DrawGalaxySheen(context, cx, cy, outer, ratio, palette);
 
-            for (int i = 0; i < _fieldStars.Length; i++)
+            for (int i = 0; i < _activeFieldStars; i++)
             {
                 FieldStar star = _fieldStars[i];
                 double angle = star.Angle + _spin * 0.65;
@@ -865,7 +896,7 @@ namespace SeptemberCountdown
                 context.DrawEllipse(brush, null, new Point(x, y), star.Size, star.Size);
             }
 
-            for (int i = 0; i < _armStars.Length; i++)
+            for (int i = 0; i < _activeArmStars; i++)
             {
                 ArmStar star = _armStars[i];
                 double x, y;
@@ -892,7 +923,7 @@ namespace SeptemberCountdown
                 context.DrawEllipse(brush, null, new Point(cx + x, cy + y), star.Size, star.Size);
             }
 
-            for (int i = 0; i < _knots.Length; i++)
+            for (int i = 0; i < _activeKnots; i++)
             {
                 Knot knot = _knots[i];
                 double x, y;
