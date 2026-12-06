@@ -47,7 +47,7 @@ namespace SeptemberCountdown
         private bool _previewCyberScanlines;
         private bool _forceRandomNebula;
         private static bool _startupPlayed;
-        private StartupSplashWindow _startupSplash;
+        private StartupLogo _startupLogo;
         private ImageSource _appIconSource;
         private bool _syncingDigitToggles;
         private bool _eggMenuOpen;
@@ -1447,18 +1447,30 @@ namespace SeptemberCountdown
                 {
                     _cardContent.Opacity = 0;
                 }
-                _root.BeginAnimation(OpacityProperty, null);
-                _root.Opacity = 0;
-
-                StartupSplashWindow splash = new StartupSplashWindow(_appIconSource);
-                _startupSplash = splash;
-                splash.Completed += delegate
+                ThemePalette palette = GetPalette(_settings.Theme);
+                StartupLogo logo = new StartupLogo(_appIconSource, palette.Accent1, palette.Accent2);
+                _startupLogo = logo;
+                if (_settingsOverlay != null && _root.Children.Contains(_settingsOverlay))
                 {
-                    _startupSplash = null;
-                    DoubleAnimation rootFade = new DoubleAnimation(0, 1,
-                        TimeSpan.FromMilliseconds(420));
-                    rootFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
-                    _root.BeginAnimation(OpacityProperty, rootFade);
+                    int index = _root.Children.IndexOf(_settingsOverlay);
+                    _root.Children.Insert(index, logo);
+                }
+                else
+                {
+                    _root.Children.Add(logo);
+                }
+                logo.Completed += delegate
+                {
+                    DoubleAnimation fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(280));
+                    fade.Completed += delegate
+                    {
+                        _root.Children.Remove(logo);
+                        if (_startupLogo == logo)
+                        {
+                            _startupLogo = null;
+                        }
+                    };
+                    logo.BeginAnimation(OpacityProperty, fade);
 
                     if (_cardContent != null)
                     {
@@ -1476,11 +1488,14 @@ namespace SeptemberCountdown
                         _cardContent.BeginAnimation(OpacityProperty, bright);
                     }
                 };
-                splash.Show();
+                logo.Loaded += delegate { logo.Start(); };
+                if (logo.IsLoaded)
+                {
+                    logo.Start();
+                }
             }
             catch
             {
-                _root.Opacity = 1;
                 if (_cardContent != null)
                 {
                     _cardContent.Opacity = 1;
@@ -1518,17 +1533,6 @@ namespace SeptemberCountdown
                 {
                     _settingsWindow.ForceClose();
                     _settingsWindow = null;
-                }
-                if (_startupSplash != null)
-                {
-                    try
-                    {
-                        _startupSplash.Close();
-                    }
-                    catch
-                    {
-                    }
-                    _startupSplash = null;
                 }
                 if (_starWindow != null)
                 {
