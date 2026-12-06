@@ -23,6 +23,9 @@ namespace SeptemberCountdown
         public int StardustDensity { get; set; }
         public string StarQuality { get; set; }
         public int StarFps { get; set; }
+        public string IdleMode { get; set; }
+        public int CyberDensity { get; set; }
+        public bool CyberScanlines { get; set; }
         public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
         public bool StarMode { get; set; }
@@ -52,6 +55,9 @@ namespace SeptemberCountdown
             StardustDensity = 34;
             StarQuality = "balanced";
             StarFps = 30;
+            IdleMode = "star";
+            CyberDensity = 32;
+            CyberScanlines = true;
             SandPalette = "gold";
             UpdateFeed = "";
             StarMode = false;
@@ -60,7 +66,7 @@ namespace SeptemberCountdown
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 14;
+            Version = 15;
         }
 
         public static string SettingsDirectory
@@ -127,6 +133,9 @@ namespace SeptemberCountdown
         copy.StardustDensity = StardustDensity;
         copy.StarQuality = StarQuality;
         copy.StarFps = StarFps;
+        copy.IdleMode = IdleMode;
+        copy.CyberDensity = CyberDensity;
+        copy.CyberScanlines = CyberScanlines;
             copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
             copy.StarMode = StarMode;
@@ -158,7 +167,7 @@ namespace SeptemberCountdown
                 }
 
                 AppSettings fallback = CreateDefault();
-                bool wasOldVersion = loaded.Version < 14;
+                bool wasOldVersion = loaded.Version < 15;
                 if (string.IsNullOrWhiteSpace(loaded.Name))
                 {
                     loaded.Name = fallback.Name;
@@ -219,6 +228,9 @@ namespace SeptemberCountdown
                     loaded.StardustDensity = 34;
                     loaded.StarQuality = "balanced";
                     loaded.StarFps = 30;
+                    loaded.IdleMode = "star";
+                    loaded.CyberDensity = 32;
+                    loaded.CyberScanlines = true;
                 }
                 if (loaded.StardustDensity < 8) loaded.StardustDensity = 8;
                 if (loaded.StardustDensity > 80) loaded.StardustDensity = 80;
@@ -230,7 +242,13 @@ namespace SeptemberCountdown
                 {
                     loaded.StarFps = 30;
                 }
-                loaded.Version = 14;
+                if (loaded.IdleMode != "cyber" && loaded.IdleMode != "random")
+                {
+                    loaded.IdleMode = "star";
+                }
+                if (loaded.CyberDensity < 10) loaded.CyberDensity = 10;
+                if (loaded.CyberDensity > 60) loaded.CyberDensity = 60;
+                loaded.Version = 15;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
