@@ -25,6 +25,7 @@ namespace SeptemberCountdown
         public int StarFps { get; set; }
         public string IdleMode { get; set; }
         public int CyberDensity { get; set; }
+        public int RogueBestWave { get; set; }
         public bool CyberScanlines { get; set; }
         public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
@@ -57,6 +58,7 @@ namespace SeptemberCountdown
             StarFps = 30;
             IdleMode = "star";
             CyberDensity = 32;
+            RogueBestWave = 0;
             CyberScanlines = true;
             SandPalette = "gold";
             UpdateFeed = "";
@@ -66,7 +68,7 @@ namespace SeptemberCountdown
             HasPosition = false;
             Left = 0;
             Top = 0;
-            Version = 15;
+            Version = 16;
         }
 
         public static string SettingsDirectory
@@ -135,6 +137,7 @@ namespace SeptemberCountdown
         copy.StarFps = StarFps;
         copy.IdleMode = IdleMode;
         copy.CyberDensity = CyberDensity;
+        copy.RogueBestWave = RogueBestWave;
         copy.CyberScanlines = CyberScanlines;
             copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
@@ -167,7 +170,7 @@ namespace SeptemberCountdown
                 }
 
                 AppSettings fallback = CreateDefault();
-                bool wasOldVersion = loaded.Version < 15;
+                bool wasOldVersion = loaded.Version < 16;
                 if (string.IsNullOrWhiteSpace(loaded.Name))
                 {
                     loaded.Name = fallback.Name;
@@ -248,7 +251,7 @@ namespace SeptemberCountdown
                 }
                 if (loaded.CyberDensity < 10) loaded.CyberDensity = 10;
                 if (loaded.CyberDensity > 60) loaded.CyberDensity = 60;
-                loaded.Version = 15;
+                loaded.Version = 16;
 
                 DateTime target = loaded.GetTarget();
                 DateTime start = loaded.GetStartAt();
