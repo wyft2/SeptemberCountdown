@@ -123,7 +123,7 @@ namespace SeptemberCountdown
             loadoutPanel.BorderBrush = new SolidColorBrush(Color.FromArgb(95, 0, 240, 255));
             loadoutPanel.BorderThickness = new Thickness(1);
             StackPanel loadout = new StackPanel();
-            loadout.Children.Add(MakeText("LOADOUT // 装备", 10, FontWeights.Bold,
+            loadout.Children.Add(MakeText("LOADOUT // 装备 · 旅伴 ×2", 10, FontWeights.Bold,
                 Color.FromRgb(0, 240, 255)));
             AddSlot(loadout, RogueSlot.Weapon, "武器");
             AddSlot(loadout, RogueSlot.Armor, "护甲");
@@ -256,7 +256,7 @@ namespace SeptemberCountdown
                 Color.FromRgb(252, 238, 10));
             title.HorizontalAlignment = HorizontalAlignment.Center;
             stack.Children.Add(title);
-            TextBlock subtitle = MakeText("ENDLESS TRIAL // 选择角色，进入无尽波次", 10,
+            TextBlock subtitle = MakeText("ENDLESS TRIAL // 选择角色，旅伴会跟随你进入无尽波次", 10,
                 FontWeights.Normal, Color.FromRgb(0, 240, 255));
             subtitle.HorizontalAlignment = HorizontalAlignment.Center;
             subtitle.Margin = new Thickness(0, 7, 0, 0);
