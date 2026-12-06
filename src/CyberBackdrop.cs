@@ -141,6 +141,33 @@ namespace SeptemberCountdown
 
             context.DrawRectangle(_sky, null, new Rect(0, 0, width, height));
 
+            // 2077 标志性的黄色斜切与霓虹光带
+            StreamGeometry yellowWedge = new StreamGeometry();
+            using (StreamGeometryContext g = yellowWedge.Open())
+            {
+                g.BeginFigure(new Point(0, 0), true, true);
+                g.LineTo(new Point(width * 0.36, 0), true, false);
+                g.LineTo(new Point(width * 0.12, height * 0.34), true, false);
+                g.LineTo(new Point(0, height * 0.44), true, false);
+            }
+            yellowWedge.Freeze();
+            LinearGradientBrush yellowFill = new LinearGradientBrush();
+            yellowFill.StartPoint = new Point(0, 0);
+            yellowFill.EndPoint = new Point(1, 1);
+            yellowFill.GradientStops.Add(new GradientStop(Color.FromArgb(100, 252, 238, 10), 0));
+            yellowFill.GradientStops.Add(new GradientStop(Color.FromArgb(12, 252, 238, 10), 0.7));
+            yellowFill.GradientStops.Add(new GradientStop(Color.FromArgb(0, 252, 238, 10), 1));
+            yellowFill.Freeze();
+            context.DrawGeometry(yellowFill, null, yellowWedge);
+
+            Pen yellow = new Pen(new SolidColorBrush(Color.FromArgb(210, 252, 238, 10)), 1.4);
+            Pen yellowSoft = new Pen(new SolidColorBrush(Color.FromArgb(100, 252, 238, 10)), 1);
+            yellow.Freeze();
+            yellowSoft.Freeze();
+            context.DrawLine(yellow, new Point(0, height * 0.58), new Point(width, height * 0.58));
+            context.DrawLine(yellowSoft, new Point(width * 0.58, height * 0.12),
+                new Point(width, height * 0.12));
+
             if (_city == null || Math.Abs(_cityWidth - width) > 2 || Math.Abs(_cityHeight - height) > 2)
             {
                 _city = BuildCity(width, height);
@@ -213,17 +240,25 @@ namespace SeptemberCountdown
                     body.Freeze();
                     dc.DrawRectangle(body, null, new Rect(x, top, w, h + 20));
 
+                    int edgeKind = _random.Next(3);
+                    Color edgeColor = edgeKind == 0
+                        ? Color.FromRgb(252, 238, 10)
+                        : (edgeKind == 1 ? Color.FromRgb(0, 230, 210) : Color.FromRgb(255, 42, 109));
                     Pen edge = new Pen(new SolidColorBrush(
-                        Color.FromArgb((byte)(55 + _random.Next(35)), (byte)0, (byte)210, (byte)210)), 1);
+                        Color.FromArgb((byte)(65 + _random.Next(45)), edgeColor.R, edgeColor.G, edgeColor.B)), 1);
                     edge.Freeze();
                     dc.DrawLine(edge, new Point(x, top), new Point(x, height));
+                    Pen roof = new Pen(new SolidColorBrush(
+                        Color.FromArgb((byte)(80 + _random.Next(80)), 252, 238, 10)), 1.2);
+                    roof.Freeze();
+                    dc.DrawLine(roof, new Point(x, top), new Point(x + w, top));
 
                     int windows = _random.Next(4, 12);
                     for (int j = 0; j < windows; j++)
                     {
                         Color win = j % 5 == 0
-                            ? Color.FromRgb(255, 45, 122)
-                            : (j % 3 == 0 ? Color.FromRgb(252, 238, 10) : Color.FromRgb(0, 230, 200));
+                            ? Color.FromRgb(255, 42, 109)
+                            : (j % 3 == 0 ? Color.FromRgb(252, 238, 10) : Color.FromRgb(0, 230, 220));
                         SolidColorBrush wb = new SolidColorBrush(
                             Color.FromArgb((byte)(90 + _random.Next(100)), win.R, win.G, win.B));
                         wb.Freeze();
