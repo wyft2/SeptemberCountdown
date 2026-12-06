@@ -49,6 +49,8 @@ $sources = @(
     (Join-Path $root 'Starfield.cs'),
     (Join-Path $root 'SettingsBackdrop.cs'),
     (Join-Path $root 'StardustLayer.cs'),
+    (Join-Path $root 'CyberBackdrop.cs'),
+    (Join-Path $root 'CyberWindow.cs'),
     (Join-Path $root 'StartupLogo.cs'),
     (Join-Path $root 'GalaxyRing.cs'),
     (Join-Path $root 'StarWindow.cs'),
