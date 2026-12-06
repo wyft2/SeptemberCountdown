@@ -42,6 +42,9 @@ namespace SeptemberCountdown
         private int _previewStardustDensity;
         private string _previewStarQuality;
         private int _previewStarFps;
+        private string _previewIdleMode;
+        private int _previewCyberDensity;
+        private bool _previewCyberScanlines;
         private bool _forceRandomNebula;
         private static bool _startupPlayed;
         private StartupLogo _startupLogo;
@@ -126,6 +129,13 @@ namespace SeptemberCountdown
         private Button _starFps20;
         private Button _starFps30;
         private Button _starFps60;
+        private Button _idleStyleStar;
+        private Button _idleStyleCyber;
+        private Button _idleStyleRandom;
+        private Button _cyberPreviewButton;
+        private Slider _cyberDensitySlider;
+        private TextBlock _cyberDensityText;
+        private ToggleButton _cyberScanlinesToggle;
         private ToggleButton _starModeToggle;
         private ToggleButton _pinButton;
         private Button _settingsButton;
@@ -207,6 +217,8 @@ namespace SeptemberCountdown
         private Button _menuUpdateButton;
         private DispatcherTimer _starIdleTimer;
         private StarWindow _starWindow;
+        private CyberWindow _cyberWindow;
+        private readonly Random _idleRandom = new Random();
         private SettingsWindow _settingsWindow;
 
         private Forms.NotifyIcon _tray;
@@ -249,6 +261,9 @@ namespace SeptemberCountdown
             _previewStardustDensity = _settings.StardustDensity;
             _previewStarQuality = _settings.StarQuality;
             _previewStarFps = _settings.StarFps;
+            _previewIdleMode = _settings.IdleMode;
+            _previewCyberDensity = _settings.CyberDensity;
+            _previewCyberScanlines = _settings.CyberScanlines;
             _lastTarget = _settings.GetTarget();
 
             LoadInterface();
@@ -402,6 +417,13 @@ namespace SeptemberCountdown
             _starFps20 = Find<Button>("StarFps20");
             _starFps30 = Find<Button>("StarFps30");
             _starFps60 = Find<Button>("StarFps60");
+            _idleStyleStar = Find<Button>("IdleStyleStar");
+            _idleStyleCyber = Find<Button>("IdleStyleCyber");
+            _idleStyleRandom = Find<Button>("IdleStyleRandom");
+            _cyberPreviewButton = Find<Button>("CyberPreviewButton");
+            _cyberDensitySlider = Find<Slider>("CyberDensitySlider");
+            _cyberDensityText = Find<TextBlock>("CyberDensityText");
+            _cyberScanlinesToggle = Find<ToggleButton>("CyberScanlinesToggle");
             _sandPalettePanel = Find<Border>("SandPalettePanel");
             _sandGold = Find<Button>("SandGold");
             _sandRose = Find<Button>("SandRose");
@@ -564,6 +586,16 @@ namespace SeptemberCountdown
             if (_starFps20 != null) _starFps20.Click += OnStarFpsClick;
             if (_starFps30 != null) _starFps30.Click += OnStarFpsClick;
             if (_starFps60 != null) _starFps60.Click += OnStarFpsClick;
+            if (_idleStyleStar != null) _idleStyleStar.Click += OnIdleStyleClick;
+            if (_idleStyleCyber != null) _idleStyleCyber.Click += OnIdleStyleClick;
+            if (_idleStyleRandom != null) _idleStyleRandom.Click += OnIdleStyleClick;
+            if (_cyberPreviewButton != null) _cyberPreviewButton.Click += OnCyberPreviewClick;
+            if (_cyberDensitySlider != null) _cyberDensitySlider.ValueChanged += OnCyberDensityChanged;
+            if (_cyberScanlinesToggle != null)
+            {
+                _cyberScanlinesToggle.Checked += OnCyberScanlinesChanged;
+                _cyberScanlinesToggle.Unchecked += OnCyberScanlinesChanged;
+            }
 
             _versionButton.Click += OnVersionButtonClick;
             if (_repoButton != null) _repoButton.Click += delegate { OpenExternalUrl("https://github.com/wyft2"); };
@@ -1513,6 +1545,17 @@ namespace SeptemberCountdown
                     }
                     _starWindow = null;
                 }
+                if (_cyberWindow != null)
+                {
+                    try
+                    {
+                        _cyberWindow.Close();
+                    }
+                    catch
+                    {
+                    }
+                    _cyberWindow = null;
+                }
                 if (!_switchingMode)
                 {
                     _settings.HasPosition = true;
@@ -1912,9 +1955,21 @@ namespace SeptemberCountdown
             }
             _previewStarQuality = _settings.StarQuality;
             _previewStarFps = _settings.StarFps;
+            _previewIdleMode = _settings.IdleMode;
+            _previewCyberDensity = _settings.CyberDensity;
+            _previewCyberScanlines = _settings.CyberScanlines;
+            if (_cyberDensitySlider != null)
+            {
+                _cyberDensitySlider.Value = _previewCyberDensity;
+            }
+            if (_cyberScanlinesToggle != null)
+            {
+                _cyberScanlinesToggle.IsChecked = _previewCyberScanlines;
+            }
             UpdateStarIdlePanelVisibility();
             UpdateNebulaPanelVisibility();
             UpdateStarPerformanceSelection();
+            UpdateIdleStyleSelection();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = _settings.Shimmer;
             _shimmerGradientToggle.IsChecked = _settings.ShimmerGradient;
@@ -2089,6 +2144,12 @@ namespace SeptemberCountdown
             _settings.StarIdleMinutes = starIdleMinutes;
             _settings.StarQuality = _previewStarQuality;
             _settings.StarFps = _previewStarFps;
+            _settings.IdleMode = _previewIdleMode;
+            _settings.CyberDensity = _cyberDensitySlider != null
+                ? (int)Math.Round(_cyberDensitySlider.Value)
+                : _previewCyberDensity;
+            _settings.CyberScanlines = _cyberScanlinesToggle != null &&
+                _cyberScanlinesToggle.IsChecked == true;
             _settings.RandomNebula = _nebulaToggle == null || _nebulaToggle.IsChecked == true;
             _settings.Theme = _previewTheme;
             if (!_settings.Save())
@@ -2227,9 +2288,21 @@ namespace SeptemberCountdown
             }
             _previewStarQuality = defaults.StarQuality;
             _previewStarFps = defaults.StarFps;
+            _previewIdleMode = defaults.IdleMode;
+            _previewCyberDensity = defaults.CyberDensity;
+            _previewCyberScanlines = defaults.CyberScanlines;
+            if (_cyberDensitySlider != null)
+            {
+                _cyberDensitySlider.Value = _previewCyberDensity;
+            }
+            if (_cyberScanlinesToggle != null)
+            {
+                _cyberScanlinesToggle.IsChecked = _previewCyberScanlines;
+            }
             UpdateStarIdlePanelVisibility();
             UpdateNebulaPanelVisibility();
             UpdateStarPerformanceSelection();
+            UpdateIdleStyleSelection();
             _syncingDigitToggles = true;
             _shimmerToggle.IsChecked = defaults.Shimmer;
             _shimmerGradientToggle.IsChecked = defaults.ShimmerGradient;
@@ -2653,6 +2726,66 @@ namespace SeptemberCountdown
                 : Visibility.Collapsed;
         }
 
+        private void OnIdleStyleClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null || button.Tag == null)
+            {
+                return;
+            }
+            _previewIdleMode = button.Tag.ToString();
+            UpdateIdleStyleSelection();
+        }
+
+        private void UpdateIdleStyleSelection()
+        {
+            Color accentColor = _root.Resources.Contains("AccentColor")
+                ? ((SolidColorBrush)_root.Resources["AccentColor"]).Color
+                : Color.FromRgb(167, 139, 250);
+            Brush accentBrush = new SolidColorBrush(accentColor);
+            Brush normalBorder = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255));
+            Brush normalBackground = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255));
+            Brush selectedBackground = new SolidColorBrush(
+                Color.FromArgb(28, accentColor.R, accentColor.G, accentColor.B));
+            Button[] buttons = new Button[]
+            {
+                _idleStyleStar, _idleStyleCyber, _idleStyleRandom
+            };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button button = buttons[i];
+                if (button == null) continue;
+                bool selected = button.Tag != null &&
+                    button.Tag.ToString() == _previewIdleMode;
+                button.BorderThickness = new Thickness(selected ? 1.5 : 1);
+                button.BorderBrush = selected ? accentBrush : normalBorder;
+                button.Background = selected ? selectedBackground : normalBackground;
+                button.Foreground = selected
+                    ? new SolidColorBrush(accentColor)
+                    : new SolidColorBrush(Color.FromRgb(169, 180, 202));
+            }
+        }
+
+        private void OnCyberDensityChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            _previewCyberDensity = (int)Math.Round(e.NewValue);
+            if (_cyberDensityText != null)
+            {
+                _cyberDensityText.Text = _previewCyberDensity + " 列";
+            }
+        }
+
+        private void OnCyberScanlinesChanged(object sender, RoutedEventArgs e)
+        {
+            _previewCyberScanlines = _cyberScanlinesToggle != null &&
+                _cyberScanlinesToggle.IsChecked == true;
+        }
+
+        private void OnCyberPreviewClick(object sender, RoutedEventArgs e)
+        {
+            EnterCyberMode();
+        }
+
         private void OnStarQualityClick(object sender, RoutedEventArgs e)
         {
             Button button = sender as Button;
@@ -2736,20 +2869,33 @@ namespace SeptemberCountdown
             {
                 return;
             }
-            if (_starWindow != null || !IsVisible || WindowState == WindowState.Minimized)
+            if (_starWindow != null || _cyberWindow != null ||
+                !IsVisible || WindowState == WindowState.Minimized)
             {
                 return;
             }
             int minutes = Math.Max(1, _settings.StarIdleMinutes);
             if (NativeMethods.GetSystemIdleTime().TotalMinutes >= minutes)
             {
-                EnterStarMode();
+                string mode = _settings.IdleMode;
+                if (mode == "random")
+                {
+                    mode = _idleRandom.Next(2) == 0 ? "star" : "cyber";
+                }
+                if (mode == "cyber")
+                {
+                    EnterCyberMode();
+                }
+                else
+                {
+                    EnterStarMode();
+                }
             }
         }
 
         private void EnterStarMode()
         {
-            if (_starWindow != null || _closing)
+            if (_starWindow != null || _cyberWindow != null || _closing)
             {
                 return;
             }
@@ -2789,6 +2935,44 @@ namespace SeptemberCountdown
             };
             star.Show();
             star.Activate();
+        }
+
+        private void EnterCyberMode()
+        {
+            if (_starWindow != null || _cyberWindow != null || _closing)
+            {
+                return;
+            }
+
+            Point center = PointToScreen(new Point(Width / 2.0, Height / 2.0));
+            int density = _settings.CyberDensity;
+            bool scanlines = _settings.CyberScanlines;
+            if (_settingsOpen)
+            {
+                density = _previewCyberDensity;
+                scanlines = _previewCyberScanlines;
+            }
+            CyberWindow cyber = new CyberWindow(_settings, this, center, density, scanlines);
+            _cyberWindow = cyber;
+            cyber.Closed += delegate
+            {
+                _cyberWindow = null;
+                if (_closing)
+                {
+                    return;
+                }
+                try
+                {
+                    Show();
+                    Activate();
+                    ApplyTopmost(_settings.Topmost);
+                }
+                catch
+                {
+                }
+            };
+            cyber.Show();
+            cyber.Activate();
         }
 
         private void OnUpdateCheckClick(object sender, RoutedEventArgs e)
