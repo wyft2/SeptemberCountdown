@@ -156,6 +156,7 @@ namespace SeptemberCountdown
         private Button _navWindow;
         private Button _navAbout;
         private Button _repoButton;
+        private Button _rogueEggButton;
         private Button _eggCloseButton;
         private Button _updateCheckButton;
         private TextBlock _updateStatusText;
@@ -218,6 +219,7 @@ namespace SeptemberCountdown
         private DispatcherTimer _starIdleTimer;
         private StarWindow _starWindow;
         private CyberWindow _cyberWindow;
+        private RogueGameWindow _rogueWindow;
         private readonly Random _idleRandom = new Random();
         private SettingsWindow _settingsWindow;
 
@@ -451,6 +453,7 @@ namespace SeptemberCountdown
             _presetNewYearButton = Find<Button>("PresetNewYearButton");
             _versionButton = Find<Button>("VersionButton");
             _repoButton = Find<Button>("RepoButton");
+            _rogueEggButton = Find<Button>("RogueEggButton");
             _navTime = Find<Button>("NavTime");
             _navDigital = Find<Button>("NavDigital");
             _navColors = Find<Button>("NavColors");
@@ -599,6 +602,11 @@ namespace SeptemberCountdown
 
             _versionButton.Click += OnVersionButtonClick;
             if (_repoButton != null) _repoButton.Click += delegate { OpenExternalUrl("https://github.com/wyft2"); };
+            if (_rogueEggButton != null) _rogueEggButton.Click += delegate
+            {
+                HideEggMenu(true);
+                OpenRogueGame();
+            };
             if (_navTime != null) _navTime.Click += OnNavClick;
             if (_navDigital != null) _navDigital.Click += OnNavClick;
             if (_navColors != null) _navColors.Click += OnNavClick;
@@ -1555,6 +1563,17 @@ namespace SeptemberCountdown
                     {
                     }
                     _cyberWindow = null;
+                }
+                if (_rogueWindow != null)
+                {
+                    try
+                    {
+                        _rogueWindow.Close();
+                    }
+                    catch
+                    {
+                    }
+                    _rogueWindow = null;
                 }
                 if (!_switchingMode)
                 {
@@ -2891,6 +2910,25 @@ namespace SeptemberCountdown
                     EnterStarMode();
                 }
             }
+        }
+
+        private void OpenRogueGame()
+        {
+            if (_rogueWindow != null)
+            {
+                try
+                {
+                    _rogueWindow.Activate();
+                }
+                catch
+                {
+                }
+                return;
+            }
+            _rogueWindow = new RogueGameWindow(_settings, this);
+            _rogueWindow.Closed += delegate { _rogueWindow = null; };
+            _rogueWindow.Show();
+            _rogueWindow.Activate();
         }
 
         private void EnterStarMode()
