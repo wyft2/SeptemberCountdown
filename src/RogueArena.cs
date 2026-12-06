@@ -20,6 +20,10 @@ namespace SeptemberCountdown
         internal bool Boss;
         internal double HitFlash;
         internal string Sprite;
+        internal double VX;
+        internal double VY;
+        internal double KnockTime;
+        internal double Phase;
     }
 
     internal sealed class RogueProjectile
@@ -39,6 +43,16 @@ namespace SeptemberCountdown
         internal List<RogueEnemy> Hit = new List<RogueEnemy>();
     }
 
+    internal sealed class RogueCompanion
+    {
+        internal double X;
+        internal double Y;
+        internal double Phase;
+        internal double FireTimer;
+        internal string Sprite;
+        internal Color Color;
+    }
+
     internal sealed class RogueEffect
     {
         internal double X;
@@ -56,6 +70,9 @@ namespace SeptemberCountdown
         private readonly List<RogueEnemy> _enemies = new List<RogueEnemy>();
         private readonly List<RogueProjectile> _projectiles = new List<RogueProjectile>();
         private readonly List<RogueEffect> _effects = new List<RogueEffect>();
+        private readonly List<RogueCompanion> _companions = new List<RogueCompanion>();
+        private RogueCompanion _travelerA;
+        private RogueCompanion _travelerB;
         private readonly HashSet<Key> _keys = new HashSet<Key>();
         private readonly Dictionary<RogueSlot, RogueItem> _equipment =
             new Dictionary<RogueSlot, RogueItem>();
@@ -172,6 +189,27 @@ namespace SeptemberCountdown
             _playerX = startWidth / 2.0;
             _playerY = startHeight / 2.0;
             _needsCenter = ActualWidth <= 20 || ActualHeight <= 20;
+            if (_travelerA == null)
+            {
+                _travelerA = new RogueCompanion
+                {
+                    Sprite = "item_relic",
+                    Color = Color.FromRgb(64, 255, 180),
+                    Phase = 0.4
+                };
+                _travelerB = new RogueCompanion
+                {
+                    Sprite = "enemy_drone",
+                    Color = Color.FromRgb(0, 240, 255),
+                    Phase = 2.2
+                };
+                _companions.Add(_travelerA);
+                _companions.Add(_travelerB);
+            }
+            _travelerA.X = _playerX - 48;
+            _travelerA.Y = _playerY + 12;
+            _travelerB.X = _playerX + 48;
+            _travelerB.Y = _playerY + 12;
             _attackTimer = 0;
             _invuln = 1.0;
             _time = 0;
@@ -330,6 +368,7 @@ namespace SeptemberCountdown
                 }
             }
             enemy.Hp = enemy.MaxHp;
+            enemy.Phase = _random.NextDouble() * Math.PI * 2;
             if (enemy.Boss) enemy.Sprite = "enemy_boss";
             else
             {
@@ -379,19 +418,36 @@ namespace SeptemberCountdown
             }
             _playerX = Math.Max(25, Math.Min(ActualWidth - 25, _playerX));
             _playerY = Math.Max(25, Math.Min(ActualHeight - 25, _playerY));
+            UpdateCompanions(dt);
 
             for (int i = 0; i < _enemies.Count; i++)
             {
                 RogueEnemy enemy = _enemies[i];
                 enemy.HitFlash = Math.Max(0, enemy.HitFlash - dt);
-                double ex = _playerX - enemy.X;
-                double ey = _playerY - enemy.Y;
-                double dist = Math.Sqrt(ex * ex + ey * ey);
-                if (dist > 1)
+                if (enemy.KnockTime > 0)
                 {
-                    enemy.X += ex / dist * enemy.Speed * dt;
-                    enemy.Y += ey / dist * enemy.Speed * dt;
+                    enemy.KnockTime -= dt;
+                    enemy.X += enemy.VX * dt;
+                    enemy.Y += enemy.VY * dt;
+                    enemy.VX *= 0.88;
+                    enemy.VY *= 0.88;
                 }
+                else
+                {
+                    double ex = _playerX - enemy.X;
+                    double ey = _playerY - enemy.Y;
+                    double chaseDist = Math.Sqrt(ex * ex + ey * ey);
+                    if (chaseDist > 1)
+                    {
+                        enemy.X += ex / chaseDist * enemy.Speed * dt;
+                        enemy.Y += ey / chaseDist * enemy.Speed * dt;
+                    }
+                }
+                enemy.X = Math.Max(18, Math.Min(ActualWidth - 18, enemy.X));
+                enemy.Y = Math.Max(30, Math.Min(ActualHeight - 12, enemy.Y));
+                double ex2 = _playerX - enemy.X;
+                double ey2 = _playerY - enemy.Y;
+                double dist = Math.Sqrt(ex2 * ex2 + ey2 * ey2);
                 if (dist < enemy.Radius + 15 && _invuln <= 0)
                 {
                     double damage = Math.Max(1, enemy.Damage - _stats.Armor * 0.7);
@@ -478,7 +534,7 @@ namespace SeptemberCountdown
                     double dy = enemy.Y - _playerY;
                     if (dx * dx + dy * dy <= _stats.Range * _stats.Range)
                     {
-                        HitEnemy(enemy, _stats.Damage * (enemy == target ? 1.0 : 0.65));
+                        HitEnemy(enemy, _stats.Damage * (enemy == target ? 1.0 : 0.65), _playerX, _playerY);
                     }
                 }
                 return;
@@ -533,7 +589,7 @@ namespace SeptemberCountdown
                     if (dx * dx + dy * dy <= (enemy.Radius + 5) * (enemy.Radius + 5))
                     {
                         p.Hit.Add(enemy);
-                        HitEnemy(enemy, p.Damage);
+                        HitEnemy(enemy, p.Damage, p.X, p.Y);
                         if (p.Aoe > 0)
                         {
                             AddEffect(p.X, p.Y, p.Color, p.Aoe, false);
@@ -545,7 +601,7 @@ namespace SeptemberCountdown
                                 double oy = other.Y - p.Y;
                                 if (ox * ox + oy * oy <= p.Aoe * p.Aoe)
                                 {
-                                    HitEnemy(other, p.Damage * 0.45);
+                                    HitEnemy(other, p.Damage * 0.45, p.X, p.Y);
                                 }
                             }
                         }
@@ -565,10 +621,18 @@ namespace SeptemberCountdown
             }
         }
 
-        private void HitEnemy(RogueEnemy enemy, double damage)
+        private void HitEnemy(RogueEnemy enemy, double damage, double sourceX, double sourceY)
         {
             enemy.Hp -= damage;
             enemy.HitFlash = 0.12;
+            double kx = enemy.X - sourceX;
+            double ky = enemy.Y - sourceY;
+            double klen = Math.Sqrt(kx * kx + ky * ky);
+            if (klen < 1) { kx = 0; ky = -1; klen = 1; }
+            double force = enemy.Boss ? 36 : 210;
+            enemy.VX += kx / klen * force;
+            enemy.VY += ky / klen * force;
+            enemy.KnockTime = enemy.Boss ? 0.10 : 0.24;
             AddEffect(enemy.X, enemy.Y, enemy.Color, enemy.Radius + 10, false);
             if (_stats.Lifesteal > 0)
             {
@@ -578,6 +642,44 @@ namespace SeptemberCountdown
             {
                 _kills++;
                 AddEffect(enemy.X, enemy.Y, enemy.Color, enemy.Radius * 2.2, false);
+            }
+        }
+
+        private void UpdateCompanions(double dt)
+        {
+            for (int i = 0; i < _companions.Count; i++)
+            {
+                RogueCompanion traveler = _companions[i];
+                double angle = _time * 0.65 + traveler.Phase;
+                double targetX = _playerX + Math.Cos(angle) * 58;
+                double targetY = _playerY + 20 + Math.Sin(angle) * 22;
+                traveler.X += (targetX - traveler.X) * Math.Min(1, dt * 6.5);
+                traveler.Y += (targetY - traveler.Y) * Math.Min(1, dt * 6.5);
+                traveler.FireTimer -= dt;
+                if (traveler.FireTimer <= 0)
+                {
+                    RogueEnemy target = NearestEnemy(520);
+                    if (target != null)
+                    {
+                        traveler.FireTimer = i == 0 ? 1.25 : 0.95;
+                        double a = Math.Atan2(target.Y - traveler.Y, target.X - traveler.X);
+                        RogueProjectile p = new RogueProjectile();
+                        p.X = traveler.X + Math.Cos(a) * 12;
+                        p.Y = traveler.Y + Math.Sin(a) * 12;
+                        p.PrevX = p.X;
+                        p.PrevY = p.Y;
+                        p.VX = Math.Cos(a) * 520;
+                        p.VY = Math.Sin(a) * 520;
+                        p.Damage = Math.Max(2, _stats.Damage * 0.22);
+                        p.Life = 1.1;
+                        p.Color = traveler.Color;
+                        _projectiles.Add(p);
+                    }
+                    else
+                    {
+                        traveler.FireTimer = 0.25;
+                    }
+                }
             }
         }
 
@@ -636,7 +738,31 @@ namespace SeptemberCountdown
                 DrawPlayer(dc, width, height);
             }
 
+            DrawCompanions(dc, width, height);
             DrawProjectiles(dc, width, height);
+        }
+
+        private void DrawCompanions(DrawingContext dc, double width, double height)
+        {
+            for (int i = 0; i < _companions.Count; i++)
+            {
+                RogueCompanion traveler = _companions[i];
+                double scale = DepthScale(traveler.Y, height);
+                double size = (i == 0 ? 24 : 28) * scale;
+                double bob = Math.Sin(_time * 4.5 + traveler.Phase) * 2.5;
+                DrawShadow(dc, traveler.X, traveler.Y + 2, size);
+                ImageSource sprite = RogueSprites.Get(traveler.Sprite);
+                if (sprite != null)
+                {
+                    dc.DrawImage(sprite, new Rect(traveler.X - size / 2,
+                        traveler.Y - size - bob, size, size));
+                }
+                Pen ring = new Pen(new SolidColorBrush(Color.FromArgb(160,
+                    traveler.Color.R, traveler.Color.G, traveler.Color.B)), 1.2);
+                ring.Freeze();
+                dc.DrawEllipse(null, ring, new Point(traveler.X, traveler.Y + 1),
+                    size * 0.38, size * 0.12);
+            }
         }
 
         private static double DepthScale(double y, double height)
@@ -650,72 +776,156 @@ namespace SeptemberCountdown
             LinearGradientBrush bg = new LinearGradientBrush();
             bg.StartPoint = new Point(0, 0);
             bg.EndPoint = new Point(0, 1);
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(3, 5, 12), 0));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(13, 7, 24), 0.35));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(6, 18, 24), 0.72));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(2, 5, 11), 1));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(8, 6, 20), 0));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(19, 11, 34), 0.42));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(7, 25, 30), 0.72));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(3, 7, 13), 1));
             bg.Freeze();
             dc.DrawRectangle(bg, null, new Rect(0, 0, width, height));
 
-            double horizon = height * 0.18;
-            LinearGradientBrush glow = new LinearGradientBrush();
-            glow.StartPoint = new Point(0, 0);
-            glow.EndPoint = new Point(0, 1);
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0, 252, 238, 10), 0));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(40, 252, 238, 10), 0.5));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 42, 109), 1));
-            glow.Freeze();
-            dc.DrawRectangle(glow, null, new Rect(0, horizon - 44, width, 88));
-
-            // 远处夜城轮廓
-            for (int i = 0; i < 17; i++)
+            // 两侧幕布
+            for (int side = 0; side < 2; side++)
             {
-                double x = width * i / 17.0;
-                double w = width / 17.0 * (0.7 + ((i * 37) % 10) / 20.0);
-                double h = height * (0.035 + ((i * 13) % 9) / 100.0);
-                Color body = i % 3 == 0 ? Color.FromRgb(9, 12, 24) : Color.FromRgb(6, 9, 18);
-                dc.DrawRectangle(new SolidColorBrush(body), null,
-                    new Rect(x, horizon - h, w, h + 6));
-                Pen roof = new Pen(new SolidColorBrush(i % 4 == 0
-                    ? Color.FromRgb(252, 238, 10) : Color.FromRgb(0, 180, 200)), 1);
-                roof.Freeze();
-                dc.DrawLine(roof, new Point(x, horizon - h), new Point(x + w, horizon - h));
+                double x = side == 0 ? -width * 0.02 : width * 0.84;
+                LinearGradientBrush curtain = new LinearGradientBrush();
+                curtain.StartPoint = new Point(0, 0);
+                curtain.EndPoint = new Point(1, 0);
+                curtain.GradientStops.Add(new GradientStop(Color.FromArgb(150, 48, 12, 63), 0));
+                curtain.GradientStops.Add(new GradientStop(Color.FromArgb(95, 102, 30, 112), 1));
+                curtain.Freeze();
+                dc.DrawRectangle(curtain, null, new Rect(x, 0, width * 0.18, height * 0.78));
             }
 
-            // 2.5D 透视地板网格
-            Pen cyan = new Pen(new SolidColorBrush(Color.FromArgb(65, 0, 240, 255)), 1);
-            Pen magenta = new Pen(new SolidColorBrush(Color.FromArgb(50, 255, 42, 109)), 1);
-            Pen yellow = new Pen(new SolidColorBrush(Color.FromArgb(42, 252, 238, 10)), 1);
-            cyan.Freeze(); magenta.Freeze(); yellow.Freeze();
-            double vanishX = width * 0.5;
-            for (int i = -9; i <= 9; i++)
+            // 顶部串灯
+            Pen wire = new Pen(new SolidColorBrush(Color.FromArgb(120, 200, 230, 255)), 1);
+            wire.Freeze();
+            dc.DrawLine(wire, new Point(0, height * 0.035), new Point(width, height * 0.12));
+            for (int i = 0; i < 13; i++)
             {
-                double bottomX = width * 0.5 + i * width * 0.115;
-                dc.DrawLine(i % 3 == 0 ? yellow : (i % 2 == 0 ? cyan : magenta),
-                    new Point(vanishX + i * width * 0.012, horizon),
-                    new Point(bottomX, height));
-            }
-            for (int i = 1; i <= 13; i++)
-            {
-                double t = i / 13.0;
-                double y = horizon + (height - horizon) * t * t;
-                dc.DrawLine(i % 4 == 0 ? yellow : cyan,
-                    new Point(0, y), new Point(width, y));
+                double t = i / 12.0;
+                double x = width * t;
+                double y = height * (0.035 + 0.085 * t) + Math.Sin(t * Math.PI) * 13;
+                Color bulb = i % 3 == 0 ? Color.FromRgb(252, 238, 10)
+                    : (i % 3 == 1 ? Color.FromRgb(255, 42, 109) : Color.FromRgb(0, 240, 255));
+                SolidColorBrush glow = new SolidColorBrush(Color.FromArgb(55, bulb.R, bulb.G, bulb.B));
+                glow.Freeze();
+                dc.DrawEllipse(glow, null, new Point(x, y + 4), 8, 8);
+                dc.DrawEllipse(new SolidColorBrush(bulb), null, new Point(x, y + 4), 2.2, 3.4);
             }
 
-            Pen border = new Pen(new SolidColorBrush(Color.FromArgb(90, 252, 238, 10)), 1.5);
+            // 展台阴影
+            SolidColorBrush stageShadow = new SolidColorBrush(Color.FromArgb(130, 0, 0, 0));
+            stageShadow.Freeze();
+            dc.DrawEllipse(stageShadow, null, new Point(width * 0.5, height * 0.97),
+                width * 0.5, height * 0.045);
+
+            // 2.5D 玩具展台：上窄下宽
+            double top = height * 0.20;
+            double bottom = height * 0.965;
+            Point topLeft = new Point(width * 0.17, top);
+            Point topRight = new Point(width * 0.83, top);
+            Point bottomRight = new Point(width * 0.995, bottom);
+            Point bottomLeft = new Point(width * 0.005, bottom);
+            StreamGeometry board = new StreamGeometry();
+            using (StreamGeometryContext g = board.Open())
+            {
+                g.BeginFigure(topLeft, true, true);
+                g.LineTo(topRight, true, false);
+                g.LineTo(bottomRight, true, false);
+                g.LineTo(bottomLeft, true, false);
+            }
+            board.Freeze();
+            LinearGradientBrush floor = new LinearGradientBrush();
+            floor.StartPoint = new Point(0, 0);
+            floor.EndPoint = new Point(0, 1);
+            floor.GradientStops.Add(new GradientStop(Color.FromRgb(18, 44, 48), 0));
+            floor.GradientStops.Add(new GradientStop(Color.FromRgb(16, 27, 47), 0.55));
+            floor.GradientStops.Add(new GradientStop(Color.FromRgb(28, 14, 36), 1));
+            floor.Freeze();
+            dc.DrawGeometry(floor, null, board);
+
+            Pen rim = new Pen(new SolidColorBrush(Color.FromRgb(252, 238, 10)), 4);
+            Pen rimShadow = new Pen(new SolidColorBrush(Color.FromRgb(255, 42, 109)), 7);
+            rim.Freeze();
+            rimShadow.Freeze();
+            dc.DrawGeometry(null, rimShadow, board);
+            dc.DrawGeometry(null, rim, board);
+
+            dc.PushClip(board);
+            // 透视网格
+            Pen gridCyan = new Pen(new SolidColorBrush(Color.FromArgb(46, 0, 240, 255)), 1);
+            Pen gridPink = new Pen(new SolidColorBrush(Color.FromArgb(38, 255, 42, 109)), 1);
+            gridCyan.Freeze();
+            gridPink.Freeze();
+            for (int i = -7; i <= 7; i++)
+            {
+                dc.DrawLine(i % 2 == 0 ? gridCyan : gridPink,
+                    new Point(width * 0.5 + i * width * 0.012, top),
+                    new Point(width * 0.5 + i * width * 0.14, bottom));
+            }
+            for (int i = 1; i <= 11; i++)
+            {
+                double t = i / 11.0;
+                double y = top + (bottom - top) * t * t;
+                dc.DrawLine(gridCyan, new Point(0, y), new Point(width, y));
+            }
+
+            // 后方玩具树与蘑菇
+            DrawToyTree(dc, width * 0.24, top + 10, 1.0);
+            DrawToyTree(dc, width * 0.78, top + 2, 0.82);
+            DrawMushroom(dc, width * 0.67, top + 30, 0.9);
+            DrawMushroom(dc, width * 0.34, top + 44, 0.7);
+
+            // 彩色纸屑
+            for (int i = 0; i < 18; i++)
+            {
+                double t = _time * 0.18 + i * 0.7;
+                double x = width * (0.08 + ((i * 37) % 100) / 115.0) + Math.Sin(t) * 18;
+                double y = top + ((i * 61) % 100) / 100.0 * (bottom - top);
+                Color confetti = i % 3 == 0 ? Color.FromRgb(252, 238, 10)
+                    : (i % 3 == 1 ? Color.FromRgb(255, 42, 109) : Color.FromRgb(0, 240, 255));
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(120, confetti.R,
+                    confetti.G, confetti.B)), null, new Rect(x, y, 2.2, 4.2));
+            }
+            dc.Pop();
+
+            Pen border = new Pen(new SolidColorBrush(Color.FromArgb(45, 255, 255, 255)), 1);
             border.Freeze();
             dc.DrawRectangle(null, border, new Rect(1, 1, width - 2, height - 2));
 
             RogueEnemy target = NearestEnemy(2000);
             if (target != null && _character != null)
             {
-                Pen aim = new Pen(new SolidColorBrush(Color.FromArgb(45, _character.Color.R,
+                Pen aim = new Pen(new SolidColorBrush(Color.FromArgb(40, _character.Color.R,
                     _character.Color.G, _character.Color.B)), 1);
                 aim.Freeze();
                 dc.DrawLine(aim, new Point(_playerX, _playerY - 16),
                     new Point(target.X, target.Y - 14));
             }
+        }
+
+        private static void DrawToyTree(DrawingContext dc, double x, double y, double scale)
+        {
+            SolidColorBrush trunk = new SolidColorBrush(Color.FromRgb(96, 53, 44));
+            trunk.Freeze();
+            dc.DrawRectangle(trunk, null, new Rect(x - 3 * scale, y - 18 * scale,
+                6 * scale, 22 * scale));
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(32, 138, 100)), null,
+                new Point(x, y - 30 * scale), 18 * scale, 16 * scale);
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(65, 220, 150)), null,
+                new Point(x - 7 * scale, y - 36 * scale), 9 * scale, 8 * scale);
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(255, 196, 90)), null,
+                new Point(x + 8 * scale, y - 28 * scale), 2.2 * scale, 2.2 * scale);
+        }
+
+        private static void DrawMushroom(DrawingContext dc, double x, double y, double scale)
+        {
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(230, 224, 210)), null,
+                new Rect(x - 2.2 * scale, y - 10 * scale, 4.4 * scale, 12 * scale));
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(255, 68, 120)), null,
+                new Point(x, y - 12 * scale), 10 * scale, 6.5 * scale);
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(255, 240, 200)), null,
+                new Point(x - 3 * scale, y - 14 * scale), 1.5 * scale, 1.5 * scale);
         }
 
         private void DrawPlayer(DrawingContext dc, double width, double height)
