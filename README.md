@@ -1,21 +1,20 @@
 # 九月倒计时
 
-Windows 桌面倒计时，当前版本 **2.5.5**。
+Windows 桌面倒计时，当前版本 **2.5.7**。
 
-## 2.5.5
+## 更新
 
-- 设置界面为星空 UI，侧边栏按分类分页，只显示当前分类。
-- 星尘呼吸可调粒子数量。
-- 新增星空画质（流畅/平衡/高画质）与帧率（20/30/60 FPS）选项，降低 3D 星云占用。
-- 星空时间、日期使用 Pinyon Script；字体随安装/更新自动安装。
-- 关闭星云后不再显示星云、银河带或银河环。
-- 修复星空时间数字被裁剪的问题。
+- 新增赛博全屏待机：绿色代码雨、霓虹网格、夜城 HUD、赛博倒计时和系统时间。
+- 进入赛博待机时有扫描线、故障条和启动文字动画。
+- 星空与赛博合并到“待机模式”分类，可选择星空、赛博或随机。
+- 赛博设置支持代码雨密度和扫描线开关。
+- 保留星空模式、星尘呼吸、Pinyon Script 字体和性能选项。
 
-## 安装与更新
+## 安装
 
-运行安装包即可，不需要管理员权限；更新时覆盖安装，保留设置和位置。
+运行安装包即可，不需要管理员权限；更新时覆盖安装。
 
-- [安装包 v2.5.5](https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.5.5/SeptemberCountdown_v2.5.5_Setup.exe)
+- [下载 v2.5.7](https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.5.7/SeptemberCountdown_v2.5.7_Setup.exe)
 - [Releases](https://github.com/wyft2/SeptemberCountdown/releases/latest)
 
 ## 作者
