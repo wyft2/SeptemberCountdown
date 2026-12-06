@@ -615,128 +615,219 @@ namespace SeptemberCountdown
             double height = ActualHeight;
             if (width < 20 || height < 20) return;
 
+            DrawStage(dc, width, height);
+            DrawEffects(dc, width, height);
+
+            List<RogueEnemy> sorted = new List<RogueEnemy>(_enemies);
+            sorted.Sort(delegate(RogueEnemy a, RogueEnemy b) { return a.Y.CompareTo(b.Y); });
+            bool playerDrawn = false;
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                RogueEnemy enemy = sorted[i];
+                if (!playerDrawn && enemy.Y > _playerY)
+                {
+                    DrawPlayer(dc, width, height);
+                    playerDrawn = true;
+                }
+                DrawEnemy(dc, enemy, width, height);
+            }
+            if (!playerDrawn)
+            {
+                DrawPlayer(dc, width, height);
+            }
+
+            DrawProjectiles(dc, width, height);
+        }
+
+        private static double DepthScale(double y, double height)
+        {
+            double d = Math.Max(0, Math.Min(1, y / Math.Max(1, height)));
+            return 0.68 + d * 0.62;
+        }
+
+        private void DrawStage(DrawingContext dc, double width, double height)
+        {
             LinearGradientBrush bg = new LinearGradientBrush();
             bg.StartPoint = new Point(0, 0);
-            bg.EndPoint = new Point(1, 1);
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(4, 6, 12), 0));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(14, 7, 23), 0.55));
-            bg.GradientStops.Add(new GradientStop(Color.FromRgb(3, 12, 15), 1));
+            bg.EndPoint = new Point(0, 1);
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(3, 5, 12), 0));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(13, 7, 24), 0.35));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(6, 18, 24), 0.72));
+            bg.GradientStops.Add(new GradientStop(Color.FromRgb(2, 5, 11), 1));
             bg.Freeze();
             dc.DrawRectangle(bg, null, new Rect(0, 0, width, height));
 
-            Pen grid = new Pen(new SolidColorBrush(Color.FromArgb(18, 0, 240, 255)), 1);
-            grid.Freeze();
-            for (double x = 0; x < width; x += 42)
-                dc.DrawLine(grid, new Point(x, 0), new Point(x, height));
-            for (double y = 0; y < height; y += 42)
-                dc.DrawLine(grid, new Point(0, y), new Point(width, y));
+            double horizon = height * 0.18;
+            LinearGradientBrush glow = new LinearGradientBrush();
+            glow.StartPoint = new Point(0, 0);
+            glow.EndPoint = new Point(0, 1);
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0, 252, 238, 10), 0));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(40, 252, 238, 10), 0.5));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 42, 109), 1));
+            glow.Freeze();
+            dc.DrawRectangle(glow, null, new Rect(0, horizon - 44, width, 88));
 
-            Pen border = new Pen(new SolidColorBrush(Color.FromArgb(70, 252, 238, 10)), 1.5);
+            // 远处夜城轮廓
+            for (int i = 0; i < 17; i++)
+            {
+                double x = width * i / 17.0;
+                double w = width / 17.0 * (0.7 + ((i * 37) % 10) / 20.0);
+                double h = height * (0.035 + ((i * 13) % 9) / 100.0);
+                Color body = i % 3 == 0 ? Color.FromRgb(9, 12, 24) : Color.FromRgb(6, 9, 18);
+                dc.DrawRectangle(new SolidColorBrush(body), null,
+                    new Rect(x, horizon - h, w, h + 6));
+                Pen roof = new Pen(new SolidColorBrush(i % 4 == 0
+                    ? Color.FromRgb(252, 238, 10) : Color.FromRgb(0, 180, 200)), 1);
+                roof.Freeze();
+                dc.DrawLine(roof, new Point(x, horizon - h), new Point(x + w, horizon - h));
+            }
+
+            // 2.5D 透视地板网格
+            Pen cyan = new Pen(new SolidColorBrush(Color.FromArgb(65, 0, 240, 255)), 1);
+            Pen magenta = new Pen(new SolidColorBrush(Color.FromArgb(50, 255, 42, 109)), 1);
+            Pen yellow = new Pen(new SolidColorBrush(Color.FromArgb(42, 252, 238, 10)), 1);
+            cyan.Freeze(); magenta.Freeze(); yellow.Freeze();
+            double vanishX = width * 0.5;
+            for (int i = -9; i <= 9; i++)
+            {
+                double bottomX = width * 0.5 + i * width * 0.115;
+                dc.DrawLine(i % 3 == 0 ? yellow : (i % 2 == 0 ? cyan : magenta),
+                    new Point(vanishX + i * width * 0.012, horizon),
+                    new Point(bottomX, height));
+            }
+            for (int i = 1; i <= 13; i++)
+            {
+                double t = i / 13.0;
+                double y = horizon + (height - horizon) * t * t;
+                dc.DrawLine(i % 4 == 0 ? yellow : cyan,
+                    new Point(0, y), new Point(width, y));
+            }
+
+            Pen border = new Pen(new SolidColorBrush(Color.FromArgb(90, 252, 238, 10)), 1.5);
             border.Freeze();
             dc.DrawRectangle(null, border, new Rect(1, 1, width - 2, height - 2));
 
-            // 目标指示线
             RogueEnemy target = NearestEnemy(2000);
             if (target != null && _character != null)
             {
-                Pen aim = new Pen(new SolidColorBrush(Color.FromArgb(38, _character.Color.R,
+                Pen aim = new Pen(new SolidColorBrush(Color.FromArgb(45, _character.Color.R,
                     _character.Color.G, _character.Color.B)), 1);
                 aim.Freeze();
-                dc.DrawLine(aim, new Point(_playerX, _playerY), new Point(target.X, target.Y));
+                dc.DrawLine(aim, new Point(_playerX, _playerY - 16),
+                    new Point(target.X, target.Y - 14));
             }
+        }
 
+        private void DrawPlayer(DrawingContext dc, double width, double height)
+        {
+            if (_character == null) return;
+            double scale = DepthScale(_playerY, height);
+            double size = 46 * scale;
+            DrawShadow(dc, _playerX, _playerY, size);
+            ImageSource hero = RogueSprites.Get(_character.Sprite);
+            if (hero != null)
+            {
+                dc.DrawImage(hero, new Rect(_playerX - size / 2, _playerY - size,
+                    size, size));
+            }
+            else
+            {
+                SolidColorBrush body = new SolidColorBrush(_hitFlash > 0
+                    ? Colors.White : Color.FromRgb(240, 250, 255));
+                body.Freeze();
+                Pen ring = new Pen(new SolidColorBrush(_character.Color), 2.2);
+                ring.Freeze();
+                dc.DrawEllipse(body, ring, new Point(_playerX, _playerY - size / 2),
+                    13 * scale, 13 * scale);
+            }
+            Pen footRing = new Pen(new SolidColorBrush(Color.FromArgb(170,
+                _character.Color.R, _character.Color.G, _character.Color.B)), 1.4);
+            footRing.Freeze();
+            dc.DrawEllipse(null, footRing, new Point(_playerX, _playerY + 2),
+                size * 0.35, size * 0.12);
+            if (_hitFlash > 0)
+            {
+                Pen hit = new Pen(new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)), 2);
+                hit.Freeze();
+                dc.DrawEllipse(null, hit, new Point(_playerX, _playerY - size / 2),
+                    size * 0.45, size * 0.45);
+            }
+        }
+
+        private void DrawEnemy(DrawingContext dc, RogueEnemy enemy, double width, double height)
+        {
+            double scale = DepthScale(enemy.Y, height);
+            double baseSize = enemy.Boss ? 76 : (enemy.Radius > 14 ? 48 : 34);
+            double size = baseSize * scale;
+            DrawShadow(dc, enemy.X, enemy.Y, size);
+            Color color = enemy.HitFlash > 0 ? Colors.White : enemy.Color;
+            ImageSource sprite = RogueSprites.Get(enemy.Sprite);
+            if (sprite != null)
+            {
+                dc.DrawImage(sprite, new Rect(enemy.X - size / 2, enemy.Y - size,
+                    size, size));
+            }
+            else
+            {
+                SolidColorBrush body = new SolidColorBrush(Color.FromArgb(220,
+                    color.R, color.G, color.B));
+                body.Freeze();
+                dc.DrawEllipse(body, null, new Point(enemy.X, enemy.Y - size / 2),
+                    enemy.Radius * scale, enemy.Radius * scale);
+            }
+            if (enemy.Hp < enemy.MaxHp)
+            {
+                double w = size * 0.72;
+                double y = enemy.Y - size - 7;
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), null,
+                    new Rect(enemy.X - w / 2, y, w, 3));
+                dc.DrawRectangle(new SolidColorBrush(color), null,
+                    new Rect(enemy.X - w / 2, y,
+                        w * Math.Max(0, enemy.Hp / enemy.MaxHp), 3));
+            }
+        }
+
+        private static void DrawShadow(DrawingContext dc, double x, double y, double size)
+        {
+            SolidColorBrush shadow = new SolidColorBrush(Color.FromArgb(100, 0, 0, 0));
+            shadow.Freeze();
+            dc.DrawEllipse(shadow, null, new Point(x, y + 3), size * 0.38, size * 0.11);
+        }
+
+        private void DrawEffects(DrawingContext dc, double width, double height)
+        {
             for (int i = 0; i < _effects.Count; i++)
             {
                 RogueEffect effect = _effects[i];
                 double alpha = Math.Max(0, effect.Life / effect.MaxLife);
-                double radius = effect.Slash ? effect.Radius : effect.Radius * (1.4 - alpha * 0.4);
+                double scale = DepthScale(effect.Y, height);
+                double radius = effect.Radius * (0.75 + scale * 0.35);
                 Pen pen = new Pen(new SolidColorBrush(Color.FromArgb((byte)(alpha * 180),
                     effect.Color.R, effect.Color.G, effect.Color.B)), effect.Slash ? 3 : 1.5);
                 pen.Freeze();
-                if (effect.Slash)
-                {
-                    dc.DrawEllipse(null, pen, new Point(effect.X, effect.Y), radius, radius);
-                }
-                else
-                {
-                    dc.DrawEllipse(null, pen, new Point(effect.X, effect.Y), radius, radius);
-                }
+                dc.DrawEllipse(null, pen, new Point(effect.X, effect.Y - 4),
+                    radius, radius * 0.45);
             }
+        }
 
-            for (int i = 0; i < _enemies.Count; i++)
-            {
-                RogueEnemy enemy = _enemies[i];
-                Color color = enemy.HitFlash > 0 ? Colors.White : enemy.Color;
-                SolidColorBrush glow = new SolidColorBrush(Color.FromArgb(35, color.R, color.G, color.B));
-                glow.Freeze();
-                dc.DrawEllipse(glow, null, new Point(enemy.X, enemy.Y), enemy.Radius * 2.4, enemy.Radius * 2.4);
-                ImageSource enemySprite = RogueSprites.Get(enemy.Sprite);
-                if (enemySprite != null)
-                {
-                    double size = enemy.Boss ? 76 : (enemy.Radius > 14 ? 46 : 30);
-                    contextDrawSprite(dc, enemySprite, enemy.X, enemy.Y, size);
-                }
-                else
-                {
-                    SolidColorBrush body = new SolidColorBrush(Color.FromArgb(220, color.R, color.G, color.B));
-                    body.Freeze();
-                    dc.DrawEllipse(body, null, new Point(enemy.X, enemy.Y), enemy.Radius, enemy.Radius);
-                }
-                if (enemy.Hp < enemy.MaxHp)
-                {
-                    double w = enemy.Radius * 2.2;
-                    dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(160, 0, 0, 0)), null,
-                        new Rect(enemy.X - w / 2, enemy.Y - enemy.Radius - 10, w, 3));
-                    dc.DrawRectangle(new SolidColorBrush(color), null,
-                        new Rect(enemy.X - w / 2, enemy.Y - enemy.Radius - 10,
-                            w * Math.Max(0, enemy.Hp / enemy.MaxHp), 3));
-                }
-            }
-
+        private void DrawProjectiles(DrawingContext dc, double width, double height)
+        {
             for (int i = 0; i < _projectiles.Count; i++)
             {
                 RogueProjectile p = _projectiles[i];
-                SolidColorBrush trail = new SolidColorBrush(Color.FromArgb(180, p.Color.R, p.Color.G, p.Color.B));
+                double scale = DepthScale(p.Y, height);
+                SolidColorBrush trail = new SolidColorBrush(Color.FromArgb(190,
+                    p.Color.R, p.Color.G, p.Color.B));
                 trail.Freeze();
-                Pen pen = new Pen(trail, p.Crit ? 3 : 2);
+                Pen pen = new Pen(trail, (p.Crit ? 3 : 2) * scale);
                 pen.Freeze();
-                dc.DrawLine(pen, new Point(p.PrevX, p.PrevY), new Point(p.X, p.Y));
+                Point from = new Point(p.PrevX, p.PrevY - 10 * scale);
+                Point to = new Point(p.X, p.Y - 10 * scale);
+                dc.DrawLine(pen, from, to);
                 SolidColorBrush core = new SolidColorBrush(Colors.White);
                 core.Freeze();
-                dc.DrawEllipse(core, null, new Point(p.X, p.Y), p.Crit ? 3 : 2, p.Crit ? 3 : 2);
-            }
-
-            if (_character != null)
-            {
-                Color c = _character.Color;
-                SolidColorBrush aura = new SolidColorBrush(Color.FromArgb(35, c.R, c.G, c.B));
-                aura.Freeze();
-                dc.DrawEllipse(aura, null, new Point(_playerX, _playerY), 34, 34);
-                ImageSource hero = RogueSprites.Get(_character.Sprite);
-                if (hero != null)
-                {
-                    contextDrawSprite(dc, hero, _playerX, _playerY, 44);
-                }
-                else
-                {
-                    SolidColorBrush body = new SolidColorBrush(_hitFlash > 0
-                        ? Colors.White : Color.FromRgb(240, 250, 255));
-                    body.Freeze();
-                    Pen ring = new Pen(new SolidColorBrush(c), 2.2);
-                    ring.Freeze();
-                    dc.DrawEllipse(body, ring, new Point(_playerX, _playerY), 13, 13);
-                }
-                if (target != null)
-                {
-                    double angle = Math.Atan2(target.Y - _playerY, target.X - _playerX);
-                    Point p1 = new Point(_playerX + Math.Cos(angle) * 12,
-                        _playerY + Math.Sin(angle) * 12);
-                    Point p2 = new Point(_playerX + Math.Cos(angle) * 24,
-                        _playerY + Math.Sin(angle) * 24);
-                    Pen aim = new Pen(new SolidColorBrush(c), 2);
-                    aim.Freeze();
-                    dc.DrawLine(aim, p1, p2);
-                }
+                dc.DrawEllipse(core, null, to, (p.Crit ? 3 : 2) * scale,
+                    (p.Crit ? 3 : 2) * scale);
             }
         }
     }
