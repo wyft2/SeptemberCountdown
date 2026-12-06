@@ -1,5 +1,5 @@
 ﻿#define AppName "九月倒计时"
-#define AppVersion "2.5.7"
+#define AppVersion "2.6.0"
 #define AppExeName "九月倒计时.exe"
 #define AppPublisher "九月"
 #define AppUrl "https://github.com/wyft2/SeptemberCountdown"
@@ -18,7 +18,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=E:\2\release
-OutputBaseFilename=SeptemberCountdown_v2.5.7_Setup
+OutputBaseFilename=SeptemberCountdown_v2.6.0_Setup
 SetupIconFile=E:\2\work_v21\src\Assets\app.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
@@ -30,11 +30,11 @@ CloseApplications=yes
 RestartApplications=no
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
-VersionInfoVersion=2.5.7.0
+VersionInfoVersion=2.6.0.0
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription={#AppName} 安装程序
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion=2.5.7
+VersionInfoProductVersion=2.6.0
 AllowNoIcons=yes
 
 [Languages]
@@ -49,6 +49,7 @@ Source: "E:\2\work_v21\src\README.txt"; DestDir: "{app}"; DestName: "使用说�
 Source: "E:\2\work_v21\src\dist\九月倒计时\version.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\2\work_v21\src\Assets\app.ico"; DestDir: "{app}"; DestName: "应用图标.ico"; Flags: ignoreversion
 Source: "E:\2\work_v21\src\Assets\PinyonScript-Regular.ttf"; DestDir: "{localappdata}\Microsoft\Windows\Fonts"; DestName: "PinyonScript-Regular.ttf"; Flags: ignoreversion
+Source: "E:\2\work_v21\src\Assets\Rogue\KENNEY_LICENSE.txt"; DestDir: "{app}"; DestName: "THIRD-PARTY-Kenney.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
