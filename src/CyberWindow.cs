@@ -44,6 +44,9 @@ namespace SeptemberCountdown
         private Canvas _glitchCanvas;
         private Rectangle _scanBar;
         private TextBlock _bootText;
+        private Border _introProgressFill;
+        private TextBlock _introPercent;
+        private TextBlock _introStatus;
         private readonly System.Collections.Generic.List<Border> _glitchBars =
             new System.Collections.Generic.List<Border>();
         private DispatcherTimer _timer;
@@ -298,7 +301,14 @@ namespace SeptemberCountdown
 
             // 进入赛博模式的启动层
             _intro = new Grid();
-            _intro.Background = new SolidColorBrush(Color.FromRgb(2, 4, 8));
+            LinearGradientBrush introBackground = new LinearGradientBrush();
+            introBackground.StartPoint = new Point(0, 0);
+            introBackground.EndPoint = new Point(1, 1);
+            introBackground.GradientStops.Add(new GradientStop(Color.FromRgb(4, 4, 10), 0));
+            introBackground.GradientStops.Add(new GradientStop(Color.FromRgb(16, 7, 26), 0.55));
+            introBackground.GradientStops.Add(new GradientStop(Color.FromRgb(3, 11, 16), 1));
+            introBackground.Freeze();
+            _intro.Background = introBackground;
             _glitchCanvas = new Canvas();
             _glitchCanvas.IsHitTestVisible = false;
             _intro.Children.Add(_glitchCanvas);
@@ -306,23 +316,70 @@ namespace SeptemberCountdown
             _scanBar = new Rectangle();
             _scanBar.Height = 3;
             _scanBar.Fill = new LinearGradientBrush(
-                Color.FromRgb(0, 0, 0), Color.FromRgb(64, 255, 160),
+                Color.FromRgb(0, 0, 0), Color.FromRgb(252, 238, 10),
                 new Point(0, 0), new Point(1, 0));
             _glitchCanvas.Children.Add(_scanBar);
 
+            Border bootPanel = new Border();
+            bootPanel.Width = 520;
+            bootPanel.Padding = new Thickness(24, 22, 24, 20);
+            bootPanel.HorizontalAlignment = HorizontalAlignment.Center;
+            bootPanel.VerticalAlignment = VerticalAlignment.Center;
+            bootPanel.Background = new SolidColorBrush(Color.FromArgb(205, 5, 6, 14));
+            bootPanel.BorderBrush = new SolidColorBrush(Color.FromArgb(145, 252, 238, 10));
+            bootPanel.BorderThickness = new Thickness(1);
+
             StackPanel boot = new StackPanel();
-            boot.HorizontalAlignment = HorizontalAlignment.Center;
-            boot.VerticalAlignment = VerticalAlignment.Center;
             _bootText = CreateText("CYBER // BOOTING", 22, FontWeights.Bold,
-                Color.FromRgb(64, 255, 160), 18, 0);
+                Color.FromRgb(252, 238, 10), 18, 0);
             _bootText.HorizontalAlignment = HorizontalAlignment.Center;
             boot.Children.Add(_bootText);
             TextBlock bootSub = CreateText("NIGHT CITY / NEURAL LINK", 9, FontWeights.Normal,
-                Color.FromRgb(0, 210, 230), 0, 0);
+                Color.FromRgb(0, 225, 255), 0, 0);
             bootSub.HorizontalAlignment = HorizontalAlignment.Center;
             bootSub.Margin = new Thickness(0, 9, 0, 0);
             boot.Children.Add(bootSub);
-            _intro.Children.Add(boot);
+
+            Grid introTrack = new Grid();
+            introTrack.Width = 460;
+            introTrack.Height = 5;
+            introTrack.Margin = new Thickness(0, 18, 0, 0);
+            Border introTrackBg = new Border();
+            introTrackBg.Background = new SolidColorBrush(Color.FromArgb(65, 255, 255, 255));
+            introTrack.Children.Add(introTrackBg);
+            _introProgressFill = new Border();
+            _introProgressFill.Width = 0;
+            _introProgressFill.HorizontalAlignment = HorizontalAlignment.Left;
+            LinearGradientBrush introFill = new LinearGradientBrush(
+                Color.FromRgb(252, 238, 10), Color.FromRgb(0, 240, 255),
+                new Point(0, 0), new Point(1, 0));
+            introFill.Freeze();
+            _introProgressFill.Background = introFill;
+            _introProgressFill.Effect = new DropShadowEffect
+            {
+                Color = Color.FromRgb(0, 240, 255),
+                BlurRadius = 12,
+                ShadowDepth = 0,
+                Opacity = 0.65
+            };
+            introTrack.Children.Add(_introProgressFill);
+            boot.Children.Add(introTrack);
+
+            Grid introStatusRow = new Grid();
+            introStatusRow.Width = 460;
+            introStatusRow.Margin = new Thickness(0, 6, 0, 0);
+            _introStatus = CreateText("INITIALIZING NEON CORE", 8.5,
+                FontWeights.Normal, Color.FromRgb(160, 190, 200), 0, 0);
+            _introStatus.HorizontalAlignment = HorizontalAlignment.Left;
+            introStatusRow.Children.Add(_introStatus);
+            _introPercent = CreateText("0%", 8.5, FontWeights.Bold,
+                Color.FromRgb(252, 238, 10), 0, 0);
+            _introPercent.HorizontalAlignment = HorizontalAlignment.Right;
+            introStatusRow.Children.Add(_introPercent);
+            boot.Children.Add(introStatusRow);
+
+            bootPanel.Child = boot;
+            _intro.Children.Add(bootPanel);
             root.Children.Add(_intro);
 
             Content = root;
@@ -380,13 +437,13 @@ namespace SeptemberCountdown
             // 用 WPF 动画保证入场揭示不被首帧渲染阻塞；扫描线与故障条仍由计时器驱动。
             DoubleAnimation contentFade = new DoubleAnimation(0, 1,
                 TimeSpan.FromMilliseconds(480));
-            contentFade.BeginTime = TimeSpan.FromMilliseconds(420);
+            contentFade.BeginTime = TimeSpan.FromMilliseconds(1150);
             contentFade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
             _content.BeginAnimation(OpacityProperty, contentFade);
 
             DoubleAnimation contentScale = new DoubleAnimation(0.96, 1,
                 TimeSpan.FromMilliseconds(620));
-            contentScale.BeginTime = TimeSpan.FromMilliseconds(420);
+            contentScale.BeginTime = TimeSpan.FromMilliseconds(1150);
             contentScale.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut };
             _contentScale.BeginAnimation(ScaleTransform.ScaleXProperty, contentScale);
             _contentScale.BeginAnimation(ScaleTransform.ScaleYProperty, contentScale);
@@ -403,7 +460,7 @@ namespace SeptemberCountdown
 
             DoubleAnimation introFade = new DoubleAnimation(1, 0,
                 TimeSpan.FromMilliseconds(320));
-            introFade.BeginTime = TimeSpan.FromMilliseconds(860);
+            introFade.BeginTime = TimeSpan.FromMilliseconds(1450);
             introFade.Completed += delegate
             {
                 _intro.Visibility = Visibility.Collapsed;
@@ -436,6 +493,27 @@ namespace SeptemberCountdown
                 return;
             }
 
+            double progress = Math.Min(1, _introElapsed / 1.15);
+            if (_introProgressFill != null)
+            {
+                _introProgressFill.Width = 460 * progress;
+            }
+            if (_introPercent != null)
+            {
+                _introPercent.Text = ((int)Math.Round(progress * 100)) + "%";
+            }
+            if (_introStatus != null)
+            {
+                if (progress < 0.3) _introStatus.Text = "INITIALIZING NEON CORE";
+                else if (progress < 0.6) _introStatus.Text = "LOADING NIGHT CITY DATA";
+                else if (progress < 0.86) _introStatus.Text = "SYNCING NEURAL LINK";
+                else _introStatus.Text = "READY // ENTERING";
+            }
+            if (_bootText != null && progress >= 1.0)
+            {
+                _bootText.Text = "SYSTEM ONLINE";
+            }
+
             for (int i = 0; i < _glitchBars.Count; i++)
             {
                 Border bar = _glitchBars[i];
@@ -455,7 +533,7 @@ namespace SeptemberCountdown
                 _bootText.Opacity = 0.45 + 0.55 * Math.Abs(Math.Sin(_introElapsed * 16));
             }
 
-            if (!_introRevealed && _introElapsed >= 0.6)
+            if (!_introRevealed && _introElapsed >= 1.15)
             {
                 _introRevealed = true;
                 StartGlitch();
