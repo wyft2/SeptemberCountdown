@@ -25,7 +25,6 @@ namespace SeptemberCountdown
         public int StarFps { get; set; }
         public string IdleMode { get; set; }
         public int CyberDensity { get; set; }
-        public int RogueBestWave { get; set; }
         public bool CyberScanlines { get; set; }
         public string SandPalette { get; set; }
         public string UpdateFeed { get; set; }
@@ -58,7 +57,6 @@ namespace SeptemberCountdown
             StarFps = 30;
             IdleMode = "star";
             CyberDensity = 32;
-            RogueBestWave = 0;
             CyberScanlines = true;
             SandPalette = "gold";
             UpdateFeed = "";
@@ -137,7 +135,6 @@ namespace SeptemberCountdown
         copy.StarFps = StarFps;
         copy.IdleMode = IdleMode;
         copy.CyberDensity = CyberDensity;
-        copy.RogueBestWave = RogueBestWave;
         copy.CyberScanlines = CyberScanlines;
             copy.SandPalette = SandPalette;
             copy.UpdateFeed = UpdateFeed;
