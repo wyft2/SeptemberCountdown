@@ -1,6 +1,6 @@
 # 九月倒计时
 
-Windows 桌面倒计时，当前版本 **2.6.0**。
+Windows 桌面倒计时，当前版本 **2.6.6**。
 
 ## 更新
 
@@ -13,20 +13,17 @@ Windows 桌面倒计时，当前版本 **2.6.0**。
 - 星空与赛博合并到“待机模式”分类，可选择星空、赛博或随机。
 - 保留星空模式、星尘呼吸、Pinyon Script 字体和性能选项。
 
-### 彩蛋小游戏
+### 彩蛋游戏
 - 连续点击版本号 7 次进入彩蛋模式。
-- 点击“进入无尽试炼”开始肉鸽小游戏。
-- 2.5D 玩具展台战场，角色与敌人带景深缩放、投影和深度排序。
-- 两个旅伴跟随自动攻击，敌人会被击飞。
-- 3 个角色、24 件装备、无尽波次和波次奖励。
-- 角色/敌人像素素材：Kenney Micro Roguelike（CC0）。
-- WASD / 方向键移动，自动攻击，ESC 暂停。
+- 点击“进入雨夜归途”启动 **《雨夜归途 · 芙柯》**。
+- 3D 等距雨夜场景，动作战斗、探索与剧情推进。
+- 游戏为独立运行，进入后会打开自己的窗口。
 
 ## 安装
 
 运行安装包即可，不需要管理员权限；更新时覆盖安装。
 
-- [下载 v2.6.0](https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.6.0/SeptemberCountdown_v2.6.0_Setup.exe)
+- [下载 v2.6.6](https://gh-proxy.com/https://github.com/wyft2/SeptemberCountdown/releases/download/v2.6.6/SeptemberCountdown_v2.6.6_Setup.exe)
 - [Releases](https://github.com/wyft2/SeptemberCountdown/releases/latest)
 
 ## 作者
