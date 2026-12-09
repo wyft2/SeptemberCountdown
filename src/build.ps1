@@ -35,17 +35,7 @@ $cscArgs = @(
     ('/resource:' + (Join-Path $root 'Ui.xaml') + ',SeptemberCountdown.Ui.xaml'),
     ('/resource:' + (Join-Path $root 'Assets\noise.png') + ',SeptemberCountdown.Assets.noise.png'),
     ('/resource:' + (Join-Path $root 'Assets\app.ico') + ',SeptemberCountdown.Assets.app.ico'),
-    ('/resource:' + (Join-Path $root 'Assets\PinyonScript-Regular.ttf') + ',SeptemberCountdown.Assets.PinyonScript-Regular.ttf'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\hero_ronin.png') + ',SeptemberCountdown.Assets.Rogue.hero_ronin.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\hero_ranger.png') + ',SeptemberCountdown.Assets.Rogue.hero_ranger.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\hero_netrunner.png') + ',SeptemberCountdown.Assets.Rogue.hero_netrunner.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\enemy_drone.png') + ',SeptemberCountdown.Assets.Rogue.enemy_drone.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\enemy_brute.png') + ',SeptemberCountdown.Assets.Rogue.enemy_brute.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\enemy_stalker.png') + ',SeptemberCountdown.Assets.Rogue.enemy_stalker.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\enemy_boss.png') + ',SeptemberCountdown.Assets.Rogue.enemy_boss.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\item_weapon.png') + ',SeptemberCountdown.Assets.Rogue.item_weapon.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\item_armor.png') + ',SeptemberCountdown.Assets.Rogue.item_armor.png'),
-    ('/resource:' + (Join-Path $root 'Assets\Rogue\item_relic.png') + ',SeptemberCountdown.Assets.Rogue.item_relic.png')
+    ('/resource:' + (Join-Path $root 'Assets\PinyonScript-Regular.ttf') + ',SeptemberCountdown.Assets.PinyonScript-Regular.ttf')
 )
 foreach ($reference in $references) {
     $cscArgs += '/reference:' + $reference
@@ -61,10 +51,6 @@ $sources = @(
     (Join-Path $root 'StardustLayer.cs'),
     (Join-Path $root 'CyberBackdrop.cs'),
     (Join-Path $root 'CyberWindow.cs'),
-    (Join-Path $root 'RogueGameData.cs'),
-    (Join-Path $root 'RogueArena.cs'),
-    (Join-Path $root 'RogueGameWindow.cs'),
-    (Join-Path $root 'RogueSprites.cs'),
 
     (Join-Path $root 'StartupLogo.cs'),
     (Join-Path $root 'GalaxyRing.cs'),
