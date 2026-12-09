@@ -1597,9 +1597,9 @@
                             <Grid>
                                 <StackPanel>
                                     <Button x:Name="VersionButton" Style="{StaticResource LinkButton}"
-                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.6.0"
+                                            HorizontalAlignment="Left" Padding="0" ToolTip="版本 v2.6.6"
                                             AutomationProperties.Name="版本号">
-                                        <TextBlock Text="九月倒计时  v2.6.0" FontFamily="Microsoft YaHei UI" FontSize="10.5"
+                                        <TextBlock Text="九月倒计时  v2.6.6" FontFamily="Microsoft YaHei UI" FontSize="10.5"
                                                    Foreground="#B8C4D5"/>
                                     </Button>
                                     <TextBlock Text="把重要的日子，放在看得见的地方。" FontFamily="Microsoft YaHei UI"
@@ -1622,7 +1622,7 @@
                             <Button x:Name="UpdateCheckButton" Style="{StaticResource GhostButton}"
                                     Content="检查更新" Padding="12,5" FontSize="10.5"
                                     HorizontalAlignment="Left" AutomationProperties.Name="检查更新"/>
-                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.6.0.0"
+                            <TextBlock x:Name="UpdateStatusText" Text="当前版本 v2.6.6.0"
                                        FontFamily="Microsoft YaHei UI" FontSize="9.5" Foreground="#8A99AF"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
                                        Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
@@ -1723,11 +1723,11 @@
                     <TextBlock Text="愿你的每一天，都有值得倒数的小事。" FontFamily="Microsoft YaHei UI"
                                FontSize="10" Foreground="#9DABBF" HorizontalAlignment="Center"
                                Margin="0,6,0,0"/>
-                    <Button x:Name="RogueEggButton" Style="{StaticResource GhostButton}"
-                            Content="进入无尽试炼" Padding="14,7" FontSize="10.5"
+                    <Button x:Name="RainyEggButton" Style="{StaticResource GhostButton}"
+                            Content="进入雨夜归途" Padding="14,7" FontSize="10.5"
                             HorizontalAlignment="Center" Margin="0,14,0,0"
-                            AutomationProperties.Name="进入无尽试炼"/>
-                    <TextBlock Text="肉鸽小游戏 · 多角色 · 多装备 · 无尽波次"
+                            AutomationProperties.Name="进入雨夜归途"/>
+                    <TextBlock Text="雨夜归途 · 芙柯"
                                FontFamily="Microsoft YaHei UI" FontSize="9" Foreground="#7E8CA1"
                                HorizontalAlignment="Center" Margin="0,6,0,0"/>
                     <TextBlock Text="点击空白处可关闭菜单" FontFamily="Microsoft YaHei UI" FontSize="9.5"
