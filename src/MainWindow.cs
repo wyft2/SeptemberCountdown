@@ -156,7 +156,7 @@ namespace SeptemberCountdown
         private Button _navWindow;
         private Button _navAbout;
         private Button _repoButton;
-        private Button _rogueEggButton;
+        private Button _rainyEggButton;
         private Button _eggCloseButton;
         private Button _updateCheckButton;
         private TextBlock _updateStatusText;
@@ -219,7 +219,6 @@ namespace SeptemberCountdown
         private DispatcherTimer _starIdleTimer;
         private StarWindow _starWindow;
         private CyberWindow _cyberWindow;
-        private RogueGameWindow _rogueWindow;
         private readonly Random _idleRandom = new Random();
         private SettingsWindow _settingsWindow;
 
@@ -453,7 +452,7 @@ namespace SeptemberCountdown
             _presetNewYearButton = Find<Button>("PresetNewYearButton");
             _versionButton = Find<Button>("VersionButton");
             _repoButton = Find<Button>("RepoButton");
-            _rogueEggButton = Find<Button>("RogueEggButton");
+            _rainyEggButton = Find<Button>("RainyEggButton");
             _navTime = Find<Button>("NavTime");
             _navDigital = Find<Button>("NavDigital");
             _navColors = Find<Button>("NavColors");
@@ -602,10 +601,10 @@ namespace SeptemberCountdown
 
             _versionButton.Click += OnVersionButtonClick;
             if (_repoButton != null) _repoButton.Click += delegate { OpenExternalUrl("https://github.com/wyft2"); };
-            if (_rogueEggButton != null) _rogueEggButton.Click += delegate
+            if (_rainyEggButton != null) _rainyEggButton.Click += delegate
             {
                 HideEggMenu(true);
-                OpenRogueGame();
+                OpenRainyNightGame();
             };
             if (_navTime != null) _navTime.Click += OnNavClick;
             if (_navDigital != null) _navDigital.Click += OnNavClick;
@@ -1563,17 +1562,6 @@ namespace SeptemberCountdown
                     {
                     }
                     _cyberWindow = null;
-                }
-                if (_rogueWindow != null)
-                {
-                    try
-                    {
-                        _rogueWindow.Close();
-                    }
-                    catch
-                    {
-                    }
-                    _rogueWindow = null;
                 }
                 if (!_switchingMode)
                 {
@@ -2912,23 +2900,29 @@ namespace SeptemberCountdown
             }
         }
 
-        private void OpenRogueGame()
+        private void OpenRainyNightGame()
         {
-            if (_rogueWindow != null)
+            string dir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RainyNightFuko");
+            string exe = System.IO.Path.Combine(dir, "RainyNightFuko.exe");
+            if (!File.Exists(exe))
             {
-                try
-                {
-                    _rogueWindow.Activate();
-                }
-                catch
-                {
-                }
+                MessageBox.Show("《雨夜归途》游戏文件缺失，请重新安装。", "雨夜归途",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            _rogueWindow = new RogueGameWindow(_settings, this);
-            _rogueWindow.Closed += delegate { _rogueWindow = null; };
-            _rogueWindow.Show();
-            _rogueWindow.Activate();
+            try
+            {
+                Process.Start(new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = true,
+                    WorkingDirectory = dir
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("《雨夜归途》启动失败：" + ex.Message, "雨夜归途",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void EnterStarMode()
