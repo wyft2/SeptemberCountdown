@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -325,7 +325,7 @@ namespace SeptemberCountdown
                 _lastProgressAt = DateTime.Now;
 
                 _client = new WebClient();
-                _client.Headers[HttpRequestHeader.UserAgent] = "SeptemberCountdown/2.6";
+                _client.Headers[HttpRequestHeader.UserAgent] = "SeptemberCountdown/2.6.6";
                 _client.DownloadProgressChanged += OnDownloadProgress;
                 _client.DownloadFileCompleted += OnDownloadCompleted;
                 _client.DownloadFileAsync(new Uri(_downloadUrl), _setupPath);
